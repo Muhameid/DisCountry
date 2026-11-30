@@ -42,6 +42,9 @@ class Auth
     public static function deconnecter(): void
     {
         unset($_SESSION['utilisateur']);
+        // On efface aussi le jeton CSRF : sinon il resterait valable pour le prochain
+        // visiteur anonyme de cette même session.
+        unset($_SESSION['jeton_csrf']);
         session_regenerate_id(true);
     }
 
