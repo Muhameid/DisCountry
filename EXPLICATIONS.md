@@ -66,14 +66,20 @@ chaque membre de l'équipe copie la FAQ pour sa propre fonctionnalité.
     comparé avec `hash_equals()`, qui compare en temps constant — une comparaison `===`
     classique peut en théorie laisser deviner le jeton octet par octet en mesurant le
     temps de réponse.
+  - `deconnecter()` efface `$_SESSION['utilisateur']` ET `$_SESSION['jeton_csrf']` :
+    sans ça, le jeton généré pendant la session connectée resterait valable pour le
+    visiteur anonyme suivant sur la même session.
 - **`Flash.php`** — Stocke les messages en session, les vide dès qu'on les lit
   (`unset`). Pourquoi en session et pas en variable PHP classique : le message doit
   survivre à la redirection HTTP qui suit un formulaire (`header('Location: ...')`
   recharge entièrement la page, donc toute variable PHP non stockée disparaît).
 - **`Controller.php`** — `vue()` fait un `extract($donnees)` puis inclut header + vue +
   footer dans cet ordre. `exigerRole()` vérifie la session AVANT d'exécuter la suite de
-  la méthode (donc placée en première ligne du contrôleur). `afficherErreur()` est
-  partagée par `exigerRole()` (403) et par le `Router` (404).
+  la méthode (donc placée en première ligne du contrôleur). `exigerCsrf()` fait la même
+  chose pour le jeton CSRF : à appeler juste après avoir détecté un POST, avant toute
+  écriture en base (voir `FaqController`). Les deux affichent une 403 et arrêtent
+  l'exécution (`exit`) si le contrôle échoue — `afficherErreur()` est donc partagée par
+  `exigerRole()`, `exigerCsrf()` (403) et le `Router` (404).
 - **`Router.php`** — Lit `$_GET['route']`, sépare en `controleur/action`, transforme
   `admin-ajouter` (tiret, lisible dans une URL) en `adminAjouter` (camelCase, requis pour
   un nom de méthode PHP). Si le contrôleur, la classe ou la méthode n'existe pas :
@@ -93,7 +99,13 @@ chaque membre de l'équipe copie la FAQ pour sa propre fonctionnalité.
   `Auth::connecter(0, 'admin_dev', 'admin')` : aucune requête SQL, aucun vrai compte.
   Choix volontaire pour respecter la consigne « pas d'inscription, pas de connexion » :
   dès que l'inscription/connexion réelle existera, ce fichier (et tout lien vers lui)
-  doit disparaître, sinon n'importe quel visiteur devient admin en tapant une seule URL.
+  doit disparaître. En attendant, la route ne répond qu'en local : elle compare
+  `$_SERVER['REMOTE_ADDR']` à `127.0.0.1` / `::1` et renvoie une 404 (pas une 403, pour
+  ne même pas laisser deviner que la route existe) sinon. Limite à connaître : si le
+  site est un jour exposé derrière un proxy ou un load balancer, `REMOTE_ADDR` devient
+  l'adresse du proxy, pas celle du visiteur — raison de plus pour supprimer ce fichier
+  avant toute mise en ligne, cette protection n'étant qu'un filet pour le développement
+  local.
 - **`FaqController.php`** — Voir ARCHITECTURE.md §5 pour le détail méthode par méthode ;
   c'est le fichier à lire en premier pour comprendre tout le reste.
 
@@ -149,9 +161,10 @@ lisibles.
 |---|---|---|
 | XSS (injection HTML/JS dans la page) | `e()` autour de chaque donnée affichée | toutes les vues |
 | Injection SQL | Requêtes préparées uniquement | tous les modèles |
-| CSRF (formulaire déclenché depuis un autre site) | Jeton en session, vérifié à chaque POST | `Auth::jetonCsrf()` / `jetonCsrfValide()` |
+| CSRF (formulaire déclenché depuis un autre site) | Jeton en session, vérifié à chaque POST via `Controller::exigerCsrf()` | `Auth::jetonCsrf()` / `jetonCsrfValide()`, `Controller.php` |
 | Mot de passe en clair en base | `password_hash()` / `password_verify()` | `Auth.php` |
 | Fixation de session | `session_regenerate_id(true)` à la connexion | `Auth::connecter()` |
 | Accès à une page réservée | `exigerRole()` en première ligne du contrôleur | chaque contrôleur backoffice |
+| Route de développement accessible depuis l'extérieur | Restriction à `REMOTE_ADDR` local (404 sinon) | `DevController.php` |
 | Exécution de PHP uploadé | `.htaccess` qui bloque les `.php` dans `uploads/` | `public/uploads/.htaccess` |
 | Lecture de `config/database.php` par le navigateur | `.htaccess` qui bloque tout accès | `app/`, `config/`, `sql/`, `prompts/` |
