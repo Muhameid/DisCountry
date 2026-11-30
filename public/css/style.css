@@ -1,0 +1,311 @@
+/* =========================================================================
+   DISCOUNTRY — Styles de base, communs à TOUT le site.
+   Chaque membre ajoute le CSS propre à sa page dans sa propre vue ou son
+   propre fichier, pas ici.
+
+   Mobile d'abord : les règles de base sont pensées pour un petit écran,
+   et une seule media query en bas de fichier adapte les grands écrans.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1. Variables de la charte graphique.
+   Tout changer (couleurs, polices) se fait UNIQUEMENT ici.
+   Si l'équipe ajoute Bootstrap plus tard, ces variables peuvent être reprises
+   telles quelles dans sa configuration.
+   ------------------------------------------------------------------------- */
+:root {
+    /* Couleurs */
+    --couleur-marine: #1E3956;     /* titres, texte, boutons */
+    --couleur-terracotta: #B74A38; /* accents, pastille "Pépite" */
+    --couleur-corail: #E17664;     /* surbrillances */
+    --couleur-teal: #2F7370;       /* confirmations, liens */
+    --couleur-creme: #F9EEE8;      /* fond */
+    --couleur-blanc: #FFFFFF;
+    --couleur-erreur: #B74A38;
+
+    /* Polices, avec une police de secours si celle de Google Fonts ne charge pas */
+    --police-titres: 'DM Serif Display', Georgia, serif;
+    --police-texte: 'DM Sans', Arial, sans-serif;
+
+    /* Mesures réutilisées partout */
+    --rayon-coins: 10px;
+    --largeur-max-page: 1100px;
+    --espacement: 1rem;
+}
+
+/* -------------------------------------------------------------------------
+   2. Réglages de base
+   ------------------------------------------------------------------------- */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: var(--couleur-creme);
+    color: var(--couleur-marine);
+    font-family: var(--police-texte);
+    line-height: 1.5;
+}
+
+h1, h2, h3 {
+    font-family: var(--police-titres);
+    color: var(--couleur-marine);
+}
+
+a {
+    color: var(--couleur-teal);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Conteneur centré, repris par l'en-tête, le contenu principal et le pied de page */
+.conteneur {
+    width: 100%;
+    max-width: var(--largeur-max-page);
+    margin: 0 auto;
+    padding: 0 var(--espacement);
+}
+
+/* -------------------------------------------------------------------------
+   3. En-tête
+   ------------------------------------------------------------------------- */
+.entete {
+    background-color: var(--couleur-marine);
+    padding: var(--espacement) 0;
+}
+
+.entete-contenu {
+    display: flex;
+    flex-wrap: wrap; /* sur mobile, le menu passe à la ligne sous le logo */
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacement);
+}
+
+.logo {
+    font-family: var(--police-titres);
+    font-size: 1.5rem;
+    color: var(--couleur-blanc);
+}
+
+.menu-principal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacement);
+}
+
+.menu-principal a {
+    color: var(--couleur-blanc);
+}
+
+/* -------------------------------------------------------------------------
+   4. Contenu principal
+   ------------------------------------------------------------------------- */
+main.conteneur {
+    padding-top: calc(var(--espacement) * 1.5);
+    padding-bottom: calc(var(--espacement) * 2);
+    min-height: 60vh;
+}
+
+/* -------------------------------------------------------------------------
+   5. Pied de page
+   ------------------------------------------------------------------------- */
+.pied-de-page {
+    background-color: var(--couleur-marine);
+    color: var(--couleur-blanc);
+    padding: var(--espacement) 0;
+    margin-top: calc(var(--espacement) * 2);
+}
+
+.pied-contenu {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--espacement);
+}
+
+.menu-pied {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacement);
+}
+
+.menu-pied a {
+    color: var(--couleur-blanc);
+}
+
+.pied-contenu p {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+/* -------------------------------------------------------------------------
+   6. Boutons
+   ------------------------------------------------------------------------- */
+.bouton,
+button,
+input[type="submit"] {
+    display: inline-block;
+    background-color: var(--couleur-marine);
+    color: var(--couleur-blanc);
+    border: none;
+    border-radius: var(--rayon-coins);
+    padding: 0.6rem 1.2rem;
+    font-family: var(--police-texte);
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.bouton:hover,
+button:hover,
+input[type="submit"]:hover {
+    opacity: 0.9;
+    text-decoration: none;
+}
+
+.bouton-secondaire {
+    background-color: transparent;
+    color: var(--couleur-marine);
+    border: 1px solid var(--couleur-marine);
+}
+
+.bouton-danger {
+    background-color: var(--couleur-terracotta);
+}
+
+/* -------------------------------------------------------------------------
+   7. Formulaires
+   ------------------------------------------------------------------------- */
+.formulaire {
+    max-width: 600px;
+}
+
+.champ {
+    margin-bottom: var(--espacement);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.champ label {
+    font-weight: 700;
+}
+
+.champ input,
+.champ textarea {
+    font-family: var(--police-texte);
+    font-size: 1rem;
+    padding: 0.5rem;
+    border: 1px solid var(--couleur-marine);
+    border-radius: var(--rayon-coins);
+    background-color: var(--couleur-blanc);
+}
+
+.champ textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+/* Message d'erreur affiché juste sous le champ concerné */
+.erreur-champ {
+    color: var(--couleur-erreur);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+/* -------------------------------------------------------------------------
+   8. Messages flash
+   ------------------------------------------------------------------------- */
+.message-flash {
+    padding: 0.75rem var(--espacement);
+    border-radius: var(--rayon-coins);
+    margin-bottom: var(--espacement);
+}
+
+.message-flash-succes {
+    background-color: var(--couleur-teal);
+    color: var(--couleur-blanc);
+}
+
+.message-flash-erreur {
+    background-color: var(--couleur-terracotta);
+    color: var(--couleur-blanc);
+}
+
+/* -------------------------------------------------------------------------
+   9. Pastilles "Célèbre" / "Pépite"
+   ------------------------------------------------------------------------- */
+.pastille {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--rayon-coins);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--couleur-blanc);
+}
+
+.pastille-celebre {
+    background-color: var(--couleur-marine);
+}
+
+.pastille-pepite {
+    background-color: var(--couleur-terracotta);
+}
+
+/* -------------------------------------------------------------------------
+   10. Tableau d'administration (backoffice)
+   ------------------------------------------------------------------------- */
+.table-admin {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--couleur-blanc);
+    border-radius: var(--rayon-coins);
+    overflow: hidden;
+}
+
+.table-admin th,
+.table-admin td {
+    padding: 0.6rem var(--espacement);
+    text-align: left;
+    border-bottom: 1px solid var(--couleur-creme);
+}
+
+.actions-admin {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.actions-admin form {
+    display: inline;
+}
+
+/* -------------------------------------------------------------------------
+   11. Accordéon FAQ (natif, sans JavaScript)
+   ------------------------------------------------------------------------- */
+.faq-item {
+    background-color: var(--couleur-blanc);
+    border-radius: var(--rayon-coins);
+    padding: 0.75rem var(--espacement);
+    margin-bottom: 0.75rem;
+}
+
+.faq-item summary {
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* -------------------------------------------------------------------------
+   12. Grands écrans
+   Une seule media query : le reste du fichier est pensé mobile d'abord.
+   ------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+    .entete-contenu {
+        flex-wrap: nowrap;
+    }
+}

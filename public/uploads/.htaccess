@@ -1,0 +1,6 @@
+# Ce dossier reste accessible (les images uploadées doivent s'afficher),
+# mais on interdit l'EXÉCUTION de PHP ici : si quelqu'un dépose un fichier
+# .php malveillant parmi les images, Apache le sert en texte brut, jamais en l'exécutant.
+<FilesMatch "\.(php|phtml|php\d)$">
+    Require all denied
+</FilesMatch>
