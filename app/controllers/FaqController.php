@@ -42,10 +42,7 @@ class FaqController extends Controller
         $erreurs = [];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!Auth::jetonCsrfValide($_POST['jeton_csrf'] ?? null)) {
-                $this->afficherErreur(403);
-                return;
-            }
+            $this->exigerCsrf();
 
             // On garde la saisie telle quelle : si la validation échoue, le formulaire
             // réaffiche ce que l'utilisateur a tapé, rien n'est perdu.
@@ -93,10 +90,7 @@ class FaqController extends Controller
         $erreurs = [];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!Auth::jetonCsrfValide($_POST['jeton_csrf'] ?? null)) {
-                $this->afficherErreur(403);
-                return;
-            }
+            $this->exigerCsrf();
 
             $saisie = [
                 'question' => $_POST['question'] ?? '',
@@ -128,10 +122,12 @@ class FaqController extends Controller
     {
         $this->exigerRole('admin');
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !Auth::jetonCsrfValide($_POST['jeton_csrf'] ?? null)) {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->afficherErreur(403);
             return;
         }
+
+        $this->exigerCsrf();
 
         $id = (int) ($_POST['id'] ?? 0);
         (new FaqModel())->supprimer($id);

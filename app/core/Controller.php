@@ -45,6 +45,21 @@ abstract class Controller
     }
 
     /**
+     * Bloque l'exécution si le POST reçu n'a pas le bon jeton CSRF, et affiche une 403
+     * à la place. À appeler avant toute action qui écrit en base (ajout, modification,
+     * suppression).
+     *
+     * Exemple : $this->exigerCsrf();
+     */
+    protected function exigerCsrf(): void
+    {
+        if (!Auth::jetonCsrfValide($_POST['jeton_csrf'] ?? null)) {
+            $this->afficherErreur(403);
+            exit;
+        }
+    }
+
+    /**
      * Affiche une page d'erreur (403 ou 404) avec le bon code HTTP.
      */
     protected function afficherErreur(int $codeHttp): void
