@@ -1,0 +1,3 @@
+# Interdit tout accès direct depuis le navigateur à ce dossier.
+# Seul public/index.php a le droit de charger ces fichiers, via require/include PHP.
+Require all denied
