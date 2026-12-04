@@ -109,6 +109,9 @@ function connecter(int $idUtilisateur): void
 function deconnecter(): void
 {
     unset($_SESSION['id_utilisateur']);
+    // On efface aussi le jeton CSRF : sinon il resterait valable pour le prochain
+    // visiteur anonyme de cette même session.
+    unset($_SESSION['jeton_csrf']);
     session_regenerate_id(true);
 }
 
