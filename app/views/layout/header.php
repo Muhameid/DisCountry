@@ -9,6 +9,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <?php if ($cssPage !== null): ?>
+        <!-- CSS propre à cette page, chargé automatiquement (voir Controller::vue()). -->
+        <link rel="stylesheet" href="<?= e($cssPage) ?>">
+    <?php endif; ?>
 </head>
 <body>
 
