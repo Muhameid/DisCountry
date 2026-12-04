@@ -1,3 +1,4 @@
+<?php /* FAQ publique. Reçoit : $questions (FaqController::index). */ ?>
 <h1>Foire aux questions</h1>
 
 <?php if (empty($questions)): ?>

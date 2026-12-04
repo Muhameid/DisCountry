@@ -4,6 +4,6 @@ class ContactController extends Controller
 {
     public function index(): void
     {
-        $this->vue('contact/index');
+        $this->afficher('contact/index', titre: 'Contact', css: 'contact');
     }
 }

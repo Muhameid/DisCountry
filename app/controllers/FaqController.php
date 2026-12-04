@@ -1,79 +1,62 @@
 <?php
 /**
- * Exemple de référence : à copier pour toute nouvelle fonctionnalité.
- * Montre les 4 couches : Model (SQL), Validator (règles), Controller (ici),
- * View (affichage).
+ * CONTRÔLEUR de la FAQ. C'est l'exemple de référence : à copier pour toute nouvelle
+ * fonctionnalité.
+ *
+ * Il montre les 4 cas qu'on rencontre partout :
+ *   index()          : page publique qui affiche des données de la base ;
+ *   adminListe()     : page réservée (exigerRole) ;
+ *   adminAjouter()   : formulaire (Request) qui enregistre puis redirige ;
+ *   adminModifier()  : même formulaire, pré-rempli avec ce qui est en base ;
+ *   adminSupprimer() : action sans formulaire, protégée par exigerPost().
+ *
+ * Adresses : voir app/routes.php ('faq', 'admin/faq', 'admin/faq/ajouter'…).
  */
 class FaqController extends Controller
 {
-    // ------------------------------------------------------------------
+    // =======================================================================
     //  Partie publique
-    // ------------------------------------------------------------------
+    // =======================================================================
 
-    /** Page publique : affiche toutes les questions, dans l'ordre choisi par l'admin. */
     public function index(): void
     {
-        $modele = new FaqModel();
-        $questions = $modele->lister();
+        $questions = (new FaqModel())->lister();
 
-        $this->vue('faq/index', ['questions' => $questions]);
+        $this->afficher('faq/index', ['questions' => $questions], titre: 'FAQ');
     }
 
-    // ------------------------------------------------------------------
-    //  Partie backoffice (réservée aux admins)
-    // ------------------------------------------------------------------
+
+    // =======================================================================
+    //  Backoffice (réservé aux admins)
+    // =======================================================================
 
     public function adminListe(): void
     {
         $this->exigerRole('admin');
 
-        $modele = new FaqModel();
-        $questions = $modele->lister();
+        $questions = (new FaqModel())->lister();
 
-        $this->vue('faq/admin_liste', ['questions' => $questions]);
+        $this->afficher('faq/admin_liste', ['questions' => $questions], titre: 'FAQ - Backoffice');
     }
 
     public function adminAjouter(): void
     {
         $this->exigerRole('admin');
 
-        // Les valeurs par défaut sont vides : c'est un formulaire d'ajout.
-        $saisie = ['question' => '', 'reponse' => '', 'ordre' => '0'];
-        $erreurs = [];
+        $request = new FaqRequest(); // si le formulaire est envoyé : CSRF + règles vérifiés ici
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!Auth::jetonCsrfValide($_POST['jeton_csrf'] ?? null)) {
-                $this->afficherErreur(403);
-                return;
-            }
-
-            // On garde la saisie telle quelle : si la validation échoue, le formulaire
-            // réaffiche ce que l'utilisateur a tapé, rien n'est perdu.
-            $saisie = [
-                'question' => $_POST['question'] ?? '',
-                'reponse'  => $_POST['reponse'] ?? '',
-                'ordre'    => $_POST['ordre'] ?? '0',
-            ];
-
-            $validateur = new FaqValidator();
-            if ($validateur->valider($saisie)) {
-                $modele = new FaqModel();
-                $modele->ajouter($saisie['question'], $saisie['reponse'], (int) $saisie['ordre']);
-
-                Flash::ajouter('succes', 'Question ajoutée.');
-                $this->rediriger('faq/admin-liste');
-                return;
-            }
-
-            $erreurs = $validateur->erreurs();
+        if ($request->valide()) {
+            (new FaqModel())->ajouter($request->donnees());
+            $this->rediriger('admin/faq', 'Question ajoutée.');
         }
 
-        $this->vue('faq/admin_form', [
+        // Premier affichage, ou formulaire avec des erreurs : on (ré)affiche le formulaire.
+        $this->afficher('faq/admin_formulaire', [
             'titreFormulaire' => 'Ajouter une question',
-            'routeFormulaire' => 'faq/admin-ajouter',
-            'faq'             => $saisie,
-            'erreurs'         => $erreurs,
-        ]);
+            'action'          => 'admin/faq/ajouter',
+            'request'         => $request,
+            'faq'             => ['question' => '', 'reponse' => '', 'ordre' => 0], // valeurs de départ
+        ], titre: 'Ajouter une question');
     }
 
     public function adminModifier(): void
@@ -82,61 +65,34 @@ class FaqController extends Controller
 
         $id = (int) ($_GET['id'] ?? 0);
         $modele = new FaqModel();
-        $faqExistante = $modele->trouverParId($id);
+        $faq = $modele->trouver($id);
 
-        if ($faqExistante === null) {
-            $this->afficherErreur(404);
-            return;
+        if ($faq === null) {
+            afficherErreur(404);
         }
 
-        $saisie = $faqExistante;
-        $erreurs = [];
+        $request = new FaqRequest();
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!Auth::jetonCsrfValide($_POST['jeton_csrf'] ?? null)) {
-                $this->afficherErreur(403);
-                return;
-            }
-
-            $saisie = [
-                'question' => $_POST['question'] ?? '',
-                'reponse'  => $_POST['reponse'] ?? '',
-                'ordre'    => $_POST['ordre'] ?? '0',
-            ];
-
-            $validateur = new FaqValidator();
-            if ($validateur->valider($saisie)) {
-                $modele->modifier($id, $saisie['question'], $saisie['reponse'], (int) $saisie['ordre']);
-
-                Flash::ajouter('succes', 'Question modifiée.');
-                $this->rediriger('faq/admin-liste');
-                return;
-            }
-
-            $erreurs = $validateur->erreurs();
+        if ($request->valide()) {
+            $modele->modifier($id, $request->donnees());
+            $this->rediriger('admin/faq', 'Question modifiée.');
         }
 
-        $this->vue('faq/admin_form', [
+        $this->afficher('faq/admin_formulaire', [
             'titreFormulaire' => 'Modifier la question',
-            'routeFormulaire' => 'faq/admin-modifier&id=' . $id,
-            'faq'             => $saisie,
-            'erreurs'         => $erreurs,
-        ]);
+            'action'          => 'admin/faq/modifier&id=' . $id,
+            'request'         => $request,
+            'faq'             => $faq, // valeurs de départ = celles en base
+        ], titre: 'Modifier une question');
     }
 
     public function adminSupprimer(): void
     {
         $this->exigerRole('admin');
+        $this->exigerPost(); // bouton "Supprimer" = formulaire POST avec jeton CSRF
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !Auth::jetonCsrfValide($_POST['jeton_csrf'] ?? null)) {
-            $this->afficherErreur(403);
-            return;
-        }
+        (new FaqModel())->supprimer((int) ($_POST['id'] ?? 0));
 
-        $id = (int) ($_POST['id'] ?? 0);
-        (new FaqModel())->supprimer($id);
-
-        Flash::ajouter('succes', 'Question supprimée.');
-        $this->rediriger('faq/admin-liste');
+        $this->rediriger('admin/faq', 'Question supprimée.');
     }
 }

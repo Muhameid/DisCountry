@@ -1,0 +1,16 @@
+# =============================================================================
+#  Protection de la racine du projet.
+#
+#  Apache sert tout le dossier htdocs/discountry/, pas seulement public/ : sans ce
+#  fichier, n'importe qui pourrait lire http://…/discountry/.git/config (tout
+#  l'historique du code), la documentation ou les scripts SQL.
+#  Les dossiers app/, sql/ et prompts/ ont en plus leur propre .htaccess.
+# =============================================================================
+
+# Dossiers et fichiers cachés (.git, .github, .gitignore…) : on répond "introuvable".
+RedirectMatch 404 "/\.(git|github|gitignore)(/|$)"
+
+# Documentation, scripts SQL et journaux : accès interdit (dans tous les sous-dossiers).
+<FilesMatch "\.(md|sql|log)$">
+    Require all denied
+</FilesMatch>
