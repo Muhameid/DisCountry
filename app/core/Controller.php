@@ -21,9 +21,38 @@ abstract class Controller
 
         $messagesFlash = Flash::lireEtEffacer();
 
+        // CSS propre à la page, chargé automatiquement par header.php s'il existe (voir
+        // $cssPage ci-dessous) : un débutant qui écrit dans public/css/pages/ville.css
+        // n'a rien à relier lui-même. Si le fichier n'existe pas encore, $cssPage reste
+        // null et header.php n'affiche simplement aucun <link> de plus.
+        $cssPage = $this->cheminCssPage($cheminVue);
+
         require __DIR__ . '/../views/layout/header.php';
         require __DIR__ . '/../views/' . $cheminVue . '.php';
         require __DIR__ . '/../views/layout/footer.php';
+    }
+
+    /**
+     * Déduit le nom du fichier CSS d'une page à partir du chemin de sa vue, et renvoie
+     * son URL relative à public/ s'il existe sur le disque, sinon null.
+     *
+     * Règle : "ville/index" -> "ville.css" (nom du dossier, car le fichier s'appelle
+     * index) ; "pages/mentions-legales" -> "mentions-legales.css" (nom du fichier,
+     * car ce n'est pas "index").
+     */
+    private function cheminCssPage(string $cheminVue): ?string
+    {
+        $segments = explode('/', $cheminVue);
+        $nomFichier = array_pop($segments);
+        $nomDossier = $segments === [] ? $nomFichier : implode('/', $segments);
+        $nomCss = $nomFichier === 'index' ? $nomDossier : $nomFichier;
+
+        // Chemin ABSOLU construit depuis la constante CHEMIN_RACINE (pas de __DIR__ .
+        // '/../../...' relatif), pour vérifier si le fichier existe réellement sur le
+        // disque avant d'en proposer l'URL.
+        $cheminDisque = CHEMIN_RACINE . '/public/css/pages/' . $nomCss . '.css';
+
+        return is_file($cheminDisque) ? 'css/pages/' . $nomCss . '.css' : null;
     }
 
     /**

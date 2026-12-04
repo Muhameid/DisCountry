@@ -97,7 +97,30 @@ Dans l'ordre :
    même opération (ex. créer un lieu ET ses étiquettes ET ses photos), ajoute un service
    dans `app/services/` — demande d'abord au lead si tu n'es pas sûr.
 
-## 6. Conventions de nommage
+## 6. Pages vides pour débutants (HTML/CSS seulement)
+
+Certaines pages (Accueil, Villes, Lieux, CGU, Mentions légales, Contact) n'ont pour
+l'instant qu'un contrôleur de 2 lignes et une vue avec un `<!-- ÉCRIS TON CONTENU ICI -->`.
+Objectif : qu'un membre qui n'écrit que du HTML/CSS avec des données en dur puisse
+remplir sa page sans jamais toucher au PHP. Voir **`docs/GUIDE-DEBUTANT.md`** pour le
+mode d'emploi complet (adresses à ouvrir, exemple, 4 règles, recette Git) ; ici, les
+deux mécanismes qui le rendent possible :
+
+- **CSS automatique par page.** `Controller::vue('ville/index')` déduit le nom
+  `ville.css`, cherche `public/css/pages/ville.css` et, s'il existe, demande à
+  `header.php` d'ajouter le `<link>` correspondant. Rien à relier à la main ; si le
+  fichier n'existe pas (ou pas encore), rien ne se passe. Règle de déduction : nom du
+  dossier si le fichier de vue s'appelle `index` (`ville/index` → `ville`), nom du
+  fichier sinon (`pages/mentions-legales` → `mentions-legales`).
+- **`asset('img/lyon.jpg')`** construit l'adresse d'un fichier de `public/` (une image,
+  typiquement), quel que soit le dossier d'installation sous XAMPP. À utiliser dans
+  tout `src="..."` d'image : `<img src="<?= e(asset('img/lyon.jpg')) ?>">`.
+
+Pour ajouter une nouvelle page "vide" sur ce modèle : un contrôleur avec une seule
+méthode qui appelle `$this->vue('mondossier/maVue')`, une vue avec juste le contenu, et
+(optionnel) un fichier `public/css/pages/<nom>.css`.
+
+## 7. Conventions de nommage
 
 - **Fichiers et classes** : PascalCase. `FaqController.php` contient `class
   FaqController`.
@@ -106,7 +129,7 @@ Dans l'ordre :
   (ex. `id_faq`, `date_inscription`). On ne renomme jamais une colonne en PHP : le
   tableau renvoyé par un modèle garde les noms de colonnes tels quels.
 
-## 7. Règles Git
+## 8. Règles Git
 
 - **Jamais de commit direct sur `main`.** Une branche par fonctionnalité
   (`faq-backoffice`, `inscription`, ...), créée à partir de `main`.
@@ -115,7 +138,7 @@ Dans l'ordre :
 - **Messages de commit qui indiquent l'objectif** (ou le prompt utilisé si l'IA a aidé à
   écrire le commit), pas juste "fix" ou "update".
 
-## 8. Règle IA
+## 9. Règle IA
 
 Si l'IA t'a aidé à écrire du code, note ton prompt dans `prompts/ton-prenom.txt` (voir
 `prompts/README.md`). Tu dois dans tous les cas être capable d'expliquer chaque ligne de
