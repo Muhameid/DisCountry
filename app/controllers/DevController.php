@@ -1,37 +1,31 @@
 <?php
 /**
- * ===========================================================================
- *  CONTRÔLEUR DE DÉVELOPPEMENT — À SUPPRIMER AVANT LA DÉMO
- * ===========================================================================
- * Permet de tester le backoffice (réservé aux admins) sans avoir encore de
- * page de connexion. Ne touche PAS à la base : on place directement un admin
- * fictif en session, via les fonctions d'Auth.
+ * ROUTES DE TEST — en local uniquement.
  *
- * Supprimer ce fichier, et le lien vers lui, avant toute démonstration : il
- * permettrait à n'importe quel visiteur de se faire passer pour un admin.
- * ===========================================================================
+ * Elles n'existent que si MODE_DEV vaut true dans app/config.php ET que la requête vient
+ * de l'ordinateur lui-même (voir la fin de app/routes.php). Elles servent à tester le
+ * backoffice tant que la vraie page de connexion n'existe pas.
+ *
+ * Prérequis : au moins un compte avec le rôle "admin" dans la table utilisateur.
  */
 class DevController extends Controller
 {
-    /** Adresses considérées comme "la machine locale" (IPv4 et IPv6). */
-    private const ADRESSES_LOCALES = ['127.0.0.1', '::1'];
-
     public function connexionAdmin(): void
     {
-        // Hors de la machine locale, cette route n'existe pas : 404 plutôt que 403,
-        // pour ne même pas laisser deviner qu'un tel raccourci existe.
-        if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', self::ADRESSES_LOCALES, true)) {
-            $this->afficherErreur(404);
-            return;
+        $admin = (new UtilisateurModel())->trouverPremierAdmin();
+
+        if ($admin === null) {
+            ajouterMessage('erreur', 'Aucun compte admin actif en base : créez-en un dans la table utilisateur.');
+            $this->rediriger('accueil');
         }
 
-        Auth::connecter(
-            idUtilisateur: 0, // 0 = compte fictif, n'existe pas réellement en base
-            pseudo: 'admin_dev',
-            codeRole: 'admin'
-        );
+        connecter($admin['id_utilisateur']);
+        $this->rediriger('admin/faq', 'Connecté en tant que ' . $admin['pseudo'] . ' (route de test).');
+    }
 
-        Flash::ajouter('succes', 'Connecté en tant qu\'admin de test (route de développement).');
-        $this->rediriger('faq/admin-liste');
+    public function deconnexion(): void
+    {
+        deconnecter();
+        $this->rediriger('accueil', 'Déconnecté.');
     }
 }

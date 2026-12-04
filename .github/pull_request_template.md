@@ -6,13 +6,13 @@
 
 <!-- Colle ici le lien de la carte correspondante. -->
 
-## Checklist avant de demander une relecture
+## Checklist avant de demander une relecture (voir GUIDE.md)
 
-- [ ] Pas de SQL en dehors de `models/`
-- [ ] Pas de HTML en dehors de `views/`
-- [ ] Toutes les données affichées passent par `e()`
-- [ ] Formulaires : jeton CSRF + validation PHP + saisie conservée en cas d'erreur
-- [ ] Pages réservées : `exigerRole()` dans le contrôleur
+- [ ] Réflexe 1 : toutes les données affichées passent par `e()`
+- [ ] Réflexe 2 : chaque page réservée commence par `$this->exigerRole(...)`
+- [ ] Réflexe 3 : chaque formulaire contient `<?= champCsrf() ?>`
+- [ ] SQL uniquement dans `app/models/`, en requêtes préparées
+- [ ] Formulaire testé : tout bon / champs vides / valeurs trop longues
 - [ ] Testé sur ordinateur et sur mobile
 - [ ] Mes prompts sont notés dans `prompts/mon-prenom.txt`
 - [ ] Je sais expliquer chaque ligne de cette PR

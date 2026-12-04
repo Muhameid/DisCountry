@@ -1,59 +1,64 @@
 <?php
 /**
- * Exemple de référence : à copier pour toute nouvelle table.
- * Correspond à la table `faq` (id_faq, question, reponse, ordre).
+ * MODÈLE de la table `faq` (id_faq, question, reponse, ordre).
+ * C'est l'exemple de référence : à copier pour toute nouvelle table.
  *
- * RÈGLE D'OR : des requêtes préparées UNIQUEMENT. Jamais une variable collée
- * directement dans une chaîne SQL.
+ * Un modèle = une table. C'est le SEUL endroit du projet où l'on écrit du SQL.
+ * Il renvoie des tableaux PHP ; il n'affiche rien et ne lit jamais $_POST.
+ *
+ * RÈGLE : des requêtes PRÉPARÉES uniquement. On écrit ":id" dans le SQL, puis on donne
+ * la valeur à part, dans execute(). PDO l'envoie séparément à la base, qui ne peut donc
+ * jamais la confondre avec du SQL (protection contre l'injection SQL).
+ *   JAMAIS :  "SELECT … WHERE id_faq = $id"
  */
-class FaqModel extends Model
+class FaqModel
 {
-    /** @return array<int, array{id_faq: int, question: string, reponse: string, ordre: int}> */
+    /** Toutes les questions, dans l'ordre choisi par l'admin. */
     public function lister(): array
     {
-        $requete = $this->pdo->query('SELECT id_faq, question, reponse, ordre FROM faq ORDER BY ordre ASC');
-
-        return $requete->fetchAll();
+        // Aucune valeur extérieure dans cette requête : query() suffit, pas besoin de prepare().
+        return db()->query('SELECT id_faq, question, reponse, ordre FROM faq ORDER BY ordre, id_faq')
+                   ->fetchAll();
     }
 
-    public function trouverParId(int $id): ?array
+    /** Une question, ou null si l'id n'existe pas. */
+    public function trouver(int $id): ?array
     {
-        $requete = $this->pdo->prepare('SELECT id_faq, question, reponse, ordre FROM faq WHERE id_faq = :id');
+        $requete = db()->prepare('SELECT id_faq, question, reponse, ordre FROM faq WHERE id_faq = :id');
         $requete->execute(['id' => $id]);
 
-        $faq = $requete->fetch();
-
-        return $faq === false ? null : $faq;
+        return $requete->fetch() ?: null; // fetch() renvoie false si rien trouvé -> on renvoie null
     }
 
-    public function ajouter(string $question, string $reponse, int $ordre): void
+    /** @param array $faq Les données validées par FaqRequest (question, reponse, ordre). */
+    public function ajouter(array $faq): void
     {
-        $requete = $this->pdo->prepare(
+        $requete = db()->prepare(
             'INSERT INTO faq (question, reponse, ordre) VALUES (:question, :reponse, :ordre)'
         );
         $requete->execute([
-            'question' => $question,
-            'reponse'  => $reponse,
-            'ordre'    => $ordre,
+            'question' => $faq['question'],
+            'reponse'  => $faq['reponse'],
+            'ordre'    => (int) $faq['ordre'],
         ]);
     }
 
-    public function modifier(int $id, string $question, string $reponse, int $ordre): void
+    public function modifier(int $id, array $faq): void
     {
-        $requete = $this->pdo->prepare(
+        $requete = db()->prepare(
             'UPDATE faq SET question = :question, reponse = :reponse, ordre = :ordre WHERE id_faq = :id'
         );
         $requete->execute([
-            'question' => $question,
-            'reponse'  => $reponse,
-            'ordre'    => $ordre,
+            'question' => $faq['question'],
+            'reponse'  => $faq['reponse'],
+            'ordre'    => (int) $faq['ordre'],
             'id'       => $id,
         ]);
     }
 
     public function supprimer(int $id): void
     {
-        $requete = $this->pdo->prepare('DELETE FROM faq WHERE id_faq = :id');
+        $requete = db()->prepare('DELETE FROM faq WHERE id_faq = :id');
         $requete->execute(['id' => $id]);
     }
 }

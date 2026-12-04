@@ -4,6 +4,6 @@ class VilleController extends Controller
 {
     public function index(): void
     {
-        $this->vue('ville/index');
+        $this->afficher('ville/index', titre: 'Les villes', css: 'ville');
     }
 }

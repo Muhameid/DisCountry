@@ -3,7 +3,7 @@
 Projet APP Informatique ISEP (Ing3) — guide communautaire de villes françaises. La
 communauté propose des lieux (célèbres ou pépites), validés par des modérateurs.
 
-Techno imposées : HTML, CSS, JavaScript natifs, PHP natif (pas de framework, pas de
+Technos imposées : HTML, CSS, JavaScript natifs, PHP natif (pas de framework, pas de
 Composer), MySQL via PDO. Architecture MVC.
 
 ## Installation (XAMPP, Windows)
@@ -15,57 +15,24 @@ Composer), MySQL via PDO. Architecture MVC.
    git clone https://github.com/Muhameid/DisCountry discountry
    ```
 3. **Démarrer Apache et MySQL** depuis le panneau de contrôle XAMPP.
-4. **Importer la base de données** :
-   - Ouvrir phpMyAdmin : http://localhost/phpmyadmin
-   - Créer une base nommée `discountry` (ou laisser le script la créer).
-   - Importer le fichier `sql/discountry.sql` (onglet "Importer").
-   - Ce script peut être relancé sans risque : il supprime et recrée ses tables à chaque
-     exécution.
-5. **Vérifier les paramètres de connexion** dans `config/database.php` : par défaut,
-   utilisateur `root` sans mot de passe (réglage par défaut de XAMPP). Ne change ce
-   fichier que si ta base locale a des identifiants différents — et ne le commit jamais
-   avec un mot de passe réel dedans.
-6. **Ouvrir le site** dans le navigateur :
-   ```
-   http://localhost/discountry/
-   ```
-   Cette adresse redirige automatiquement vers `http://localhost/discountry/public/`.
+4. **Importer la base de données** dans phpMyAdmin (http://localhost/phpmyadmin), onglet
+   « Importer » : `sql/discountry.sql`. Il crée la base et toutes les tables. Attention,
+   il **efface** les tables existantes et leurs données à chaque import.
+5. **Vérifier `app/config.php`** : par défaut, utilisateur `root` sans mot de passe
+   (réglage de XAMPP). Ne le commit jamais avec un vrai mot de passe dedans.
+6. **Ouvrir le site** : http://localhost/discountry/ (redirige vers `public/`).
 
-## Pour comprendre comment le projet est organisé
+## Pour coder
 
-Lis **[ARCHITECTURE.md](ARCHITECTURE.md)** avant d'écrire la moindre ligne de code : c'est
-le document de règles de l'équipe (trajet d'une requête, ce qui va où, conventions,
-règles Git).
+Tout est expliqué dans **[GUIDE.md](GUIDE.md)** : où est quoi, comment ajouter une page,
+les 3 réflexes de sécurité, la recette Git.
 
-## L'exemple à suivre : la FAQ
+## Tester le backoffice
 
-Toute nouvelle fonctionnalité se construit sur le modèle de la FAQ, qui montre les 4
-couches du projet :
+Tant que la page de connexion n'existe pas, ouvrez
+http://localhost/discountry/public/?route=dev/connexion-admin pour vous connecter avec le
+premier compte admin de la base (il faut donc qu'il en existe un dans la table
+`utilisateur`), puis http://localhost/discountry/public/?route=admin/faq.
 
-- `app/models/FaqModel.php` — le modèle (SQL)
-- `app/validators/FaqValidator.php` — le validateur (règles du formulaire)
-- `app/controllers/FaqController.php` — le contrôleur (orchestration)
-- `app/views/faq/` — les vues (affichage)
-
-Pages à tester :
-- Page publique : `?route=faq/index`
-- Backoffice (réservé admin) : `?route=faq/admin-liste`
-
-### Tester le backoffice sans connexion
-
-Une route de développement connecte un admin fictif en session, sans toucher à la base :
-
-```
-http://localhost/discountry/public/?route=dev/connexion-admin
-```
-
-**Cette route (`app/controllers/DevController.php`) doit être supprimée avant toute
-démonstration ou mise en production** : elle laisse n'importe quel visiteur se connecter
-comme administrateur. Elle est marquée en gros dans son propre fichier pour qu'on ne
-l'oublie pas.
-
-## Prompts IA
-
-Si un prompt t'a aidé à écrire du code, note-le dans `prompts/ton-prenom.txt` (voir
-`prompts/README.md`). Tu dois toujours pouvoir expliquer chaque ligne de ton code à
-l'oral, IA ou pas.
+Cette route n'existe **qu'en local** et **que si `MODE_DEV` vaut `true`** dans
+`app/config.php`. **Passer `MODE_DEV` à `false` avant la démo.**

@@ -1,6 +1,7 @@
+<?php /* Liste de la FAQ dans le backoffice. Reçoit : $questions (FaqController::adminListe). */ ?>
 <h1>FAQ — Backoffice</h1>
 
-<p><a href="?route=faq/admin-ajouter" class="bouton">+ Ajouter une question</a></p>
+<p><a href="?route=admin/faq/ajouter" class="bouton">+ Ajouter une question</a></p>
 
 <?php if (empty($questions)): ?>
     <p>Aucune question pour l'instant.</p>
@@ -16,13 +17,15 @@
         <tbody>
         <?php foreach ($questions as $question): ?>
             <tr>
-                <td><?= e((string) $question['ordre']) ?></td>
+                <td><?= e($question['ordre']) ?></td>
                 <td><?= e($question['question']) ?></td>
                 <td class="actions-admin">
-                    <a href="?route=faq/admin-modifier&id=<?= (int) $question['id_faq'] ?>">Modifier</a>
-                    <form method="post" action="?route=faq/admin-supprimer">
-                        <input type="hidden" name="id" value="<?= (int) $question['id_faq'] ?>">
-                        <input type="hidden" name="jeton_csrf" value="<?= e(Auth::jetonCsrf()) ?>">
+                    <a href="?route=admin/faq/modifier&id=<?= e($question['id_faq']) ?>">Modifier</a>
+
+                    <!-- Supprimer = un formulaire POST avec jeton, jamais un simple lien (voir Controller::exigerPost) -->
+                    <form method="post" action="?route=admin/faq/supprimer">
+                        <?= champCsrf() ?>
+                        <input type="hidden" name="id" value="<?= e($question['id_faq']) ?>">
                         <button type="submit" class="bouton-danger">Supprimer</button>
                     </form>
                 </td>

@@ -1,3 +1,0 @@
-# Interdit tout accès direct depuis le navigateur à ce dossier.
-# Empêche notamment d'ouvrir config/database.php et d'y lire les identifiants.
-Require all denied
