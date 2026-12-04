@@ -13,8 +13,18 @@
  */
 class DevController extends Controller
 {
+    /** Adresses considérées comme "la machine locale" (IPv4 et IPv6). */
+    private const ADRESSES_LOCALES = ['127.0.0.1', '::1'];
+
     public function connexionAdmin(): void
     {
+        // Hors de la machine locale, cette route n'existe pas : 404 plutôt que 403,
+        // pour ne même pas laisser deviner qu'un tel raccourci existe.
+        if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', self::ADRESSES_LOCALES, true)) {
+            $this->afficherErreur(404);
+            return;
+        }
+
         Auth::connecter(
             idUtilisateur: 0, // 0 = compte fictif, n'existe pas réellement en base
             pseudo: 'admin_dev',
