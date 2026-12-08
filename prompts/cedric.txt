@@ -1,2 +1,1 @@
-2026-12-08 : Demande a l'IA (Claude) de repartir le site en 6 lots equilibres (page publique, formulaire, backoffice, JS pour chacun) a partir du livret et du diapo du 23/10, de creer les issues GitHub correspondantes et d'ecrire docs/REPARTITION.md.
-2026-12-08 : Demande a l'IA d'aligner la repartition sur les cartes Trello en cours et de produire le diagramme de Gantt (docs/GANTT.md).
+2026-12-08 : Demande a l'IA de m'aider a repartir les taches entre nous 6 et a faire le planning (Gantt).
