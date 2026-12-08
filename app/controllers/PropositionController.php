@@ -9,7 +9,18 @@ class PropositionController extends Controller
 
         $request = new PropositionRequest();
 
-        // À faire : si $request->valide(), enregistrer la pépite en base
+        if ($request->valide()) {
+            $donnees = $request->donnees();
+            $modele = new LieuModel();
+
+            // 1. le lieu, 2. ses types (une ligne par case cochée)
+            $idLieu = $modele->ajouterPepite($donnees, utilisateurConnecte()['id_utilisateur']);
+            foreach ((array) $donnees['types'] as $idType) {
+                $modele->ajouterType($idLieu, (int) $idType);
+            }
+
+            $this->rediriger('proposer', 'Merci ! Votre pépite sera vérifiée par un modérateur.');
+        }
 
         $this->afficher('proposition/formulaire', [
             'request' => $request,
