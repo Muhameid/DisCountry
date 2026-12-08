@@ -28,6 +28,22 @@ $routes = [
     'admin/faq/ajouter'   => ['FaqController', 'adminAjouter'],
     'admin/faq/modifier'  => ['FaqController', 'adminModifier'],   // + &id=…
     'admin/faq/supprimer' => ['FaqController', 'adminSupprimer'],  // formulaire POST uniquement
+
+    // --- Nouvelles routes : chacun écrit les siennes DANS SON BLOC -----------
+    // (voir docs/REPARTITION.md). Un bloc par personne = moins de conflits Git.
+
+    // Maëlle
+
+    // Timothy
+
+    // Olivier
+
+    // Patricia
+
+    // Cédric
+
+    // Mouhammed
+
 ];
 
 // --- Route de test, en local UNIQUEMENT ------------------------------------------
