@@ -120,11 +120,14 @@ L'exemple complet à copier, c'est **la FAQ** : `FaqController`, `FaqRequest`,
 
 Les pages Accueil, Villes, Lieux, Contact, CGU et Mentions légales existent déjà, vides.
 
+La répartition complète (qui fait quoi, dans quel ordre) est dans
+**[docs/REPARTITION.md](docs/REPARTITION.md)**, et chaque tâche est une issue GitHub.
+
 | Qui | Page | Fichier HTML | Fichier CSS | Adresse |
 |---|---|---|---|---|
 | Maëlle | Accueil | `app/views/accueil/index.php` | `public/css/pages/accueil.css` | `?route=accueil` |
 | Timothy | Villes | `app/views/ville/index.php` | `public/css/pages/ville.css` | `?route=villes` |
-| Olivier | Lieux | `app/views/lieu/index.php` | `public/css/pages/lieu.css` | `?route=lieux` |
+| Cédric | Lieux (liste) | `app/views/lieu/index.php` | `public/css/pages/lieu.css` | `?route=lieux` |
 | Patricia | Contact | `app/views/contact/index.php` | `public/css/pages/contact.css` | `?route=contact` |
 | Patricia | CGU | `app/views/pages/cgu.php` | `public/css/pages/cgu.css` | `?route=cgu` |
 | Patricia | Mentions légales | `app/views/pages/mentions_legales.php` | `public/css/pages/mentions_legales.css` | `?route=mentions-legales` |
