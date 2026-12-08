@@ -1,2 +1,3 @@
 2026-12-08 : Demande a l'IA de m'aider a repartir les taches entre nous 6 et a faire le planning (Gantt).
 2026-12-08 : Demande a l'IA de m'aider a faire le formulaire Proposer une pepite en reprenant le modele de la FAQ.
+2026-12-08 : Demande a l'IA comment enregistrer la pepite dans lieu puis ses types dans lieu_type.
