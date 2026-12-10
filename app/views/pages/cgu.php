@@ -1,3 +1,4 @@
+```php
 <div class="page-legale page-cgu">
     <header class="intro-legale">
         <p class="surtitre">Discountry · cadre d'utilisation</p>
@@ -27,11 +28,13 @@
 
     <section class="bloc-legal">
         <h2>5. Données personnelles</h2>
-        <p>Le formulaire de contact présenté sur cette page est une maquette et ne transmet pas de message. Aucune donnée saisie dans ce formulaire n'est donc envoyée par cette fonctionnalité. Les présentes conditions ne remplacent pas une information dédiée si de nouvelles fonctionnalités impliquant des données personnelles sont ajoutées.</p>
+        <p>Le formulaire de contact présenté sur la page Contact est une maquette et ne transmet pas de message. Aucune donnée saisie dans ce formulaire n'est donc envoyée par cette fonctionnalité. Les présentes conditions ne remplacent pas une information dédiée si de nouvelles fonctionnalités impliquant des données personnelles sont ajoutées.</p>
     </section>
-
+    
     <section class="bloc-legal">
         <h2>6. Évolution des conditions</h2>
         <p>Ces conditions peuvent être adaptées lorsque le site ou ses fonctionnalités évoluent. En cas de mise en ligne publique, elles devront être vérifiées et complétées en fonction du fonctionnement réel du service.</p>
     </section>
 </div>
+
+```
