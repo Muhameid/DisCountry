@@ -1,0 +1,122 @@
+.page-contact {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.intro-contact {
+    padding: 1.5rem 0 1rem;
+}
+
+.intro-contact h1 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(2.2rem, 8vw, 3.5rem);
+    line-height: 1.1;
+}
+
+.intro-contact > p:last-child {
+    max-width: 58ch;
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.surtitre {
+    margin: 0 0 0.5rem;
+    color: var(--couleur-terracotta);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.contact-contenu {
+    display: grid;
+    gap: 1rem;
+}
+
+.carte-contact,
+.carte-contact-info {
+    padding: 1.25rem;
+    background: var(--couleur-blanc);
+    border-radius: var(--rayon-coins);
+}
+
+.carte-contact h2,
+.carte-contact-info h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+}
+
+.note-formulaire {
+    padding: 0.75rem 1rem;
+    margin: 0 0 1.25rem;
+    background: var(--couleur-creme);
+    border-left: 4px solid var(--couleur-teal);
+    border-radius: 0 var(--rayon-coins) var(--rayon-coins) 0;
+    font-size: 0.92rem;
+}
+
+.formulaire-contact {
+    max-width: none;
+}
+
+.formulaire-contact .champ {
+    margin-bottom: 1rem;
+}
+
+.formulaire-contact input,
+.formulaire-contact textarea {
+    width: 100%;
+}
+
+.formulaire-contact input:focus,
+.formulaire-contact textarea:focus {
+    outline: 3px solid var(--couleur-corail);
+    outline-offset: 2px;
+}
+
+.formulaire-contact button[disabled] {
+    background: var(--couleur-marine);
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.carte-contact-info {
+    background: var(--couleur-marine);
+    color: var(--couleur-blanc);
+}
+
+.carte-contact-info h2 {
+    color: var(--couleur-blanc);
+}
+
+.carte-contact-info p {
+    margin: 0 0 0.75rem;
+}
+
+.carte-contact-info p:last-child {
+    margin-bottom: 0;
+}
+
+.repere-contact {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    color: var(--couleur-corail);
+    font-size: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .intro-contact {
+        padding-top: 2rem;
+    }
+
+    .contact-contenu {
+        grid-template-columns: minmax(0, 1.6fr) minmax(15rem, 0.8fr);
+        align-items: start;
+        gap: 1.5rem;
+    }
+
+    .carte-contact,
+    .carte-contact-info {
+        padding: 1.75rem;
+    }
+}
