@@ -41,6 +41,7 @@ $routes = [
     // Patricia
 
     // Cédric
+    'proposer'          => ['PropositionController', 'ajouter'],
 
     // Mouhammed
 
