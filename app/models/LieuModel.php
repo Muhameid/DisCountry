@@ -30,4 +30,13 @@ class LieuModel
         $requete = db()->prepare('INSERT INTO lieu_type (id_lieu, id_type) VALUES (:id_lieu, :id_type)');
         $requete->execute(['id_lieu' => $idLieu, 'id_type' => $idType]);
     }
+
+    // Ajoute une photo à un lieu (le fichier est déjà copié dans public/uploads)
+    public function ajouterPhoto(int $idLieu, string $chemin, int $idUtilisateur): void
+    {
+        $requete = db()->prepare(
+            'INSERT INTO photo_lieu (chemin, id_lieu, id_utilisateur) VALUES (:chemin, :id_lieu, :id_utilisateur)'
+        );
+        $requete->execute(['chemin' => $chemin, 'id_lieu' => $idLieu, 'id_utilisateur' => $idUtilisateur]);
+    }
 }

@@ -10,7 +10,7 @@ $typesCoches = (array) ($request->donnees()['types'] ?? []);
     le vérifie avant qu'il apparaisse sur le site.
 </p>
 
-<form method="post" action="?route=proposer" class="formulaire">
+<form method="post" action="?route=proposer" class="formulaire" enctype="multipart/form-data">
     <?= champCsrf() ?>
 
     <div class="champ">
@@ -87,6 +87,14 @@ $typesCoches = (array) ($request->donnees()['types'] ?? []);
                value="<?= e($request->ancien('horaires')) ?>">
         <?php if ($request->erreur('horaires')): ?>
             <p class="erreur-champ"><?= e($request->erreur('horaires')) ?></p>
+        <?php endif; ?>
+    </div>
+
+    <div class="champ">
+        <label for="photo">Photo <span class="facultatif">(facultatif, JPG, PNG ou WebP, 2 Mo max)</span></label>
+        <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp">
+        <?php if ($request->erreur('photo')): ?>
+            <p class="erreur-champ"><?= e($request->erreur('photo')) ?></p>
         <?php endif; ?>
     </div>
 

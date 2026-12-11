@@ -14,9 +14,24 @@ class PropositionController extends Controller
             $modele = new LieuModel();
 
             // 1. le lieu, 2. ses types (une ligne par case cochée)
-            $idLieu = $modele->ajouterPepite($donnees, utilisateurConnecte()['id_utilisateur']);
+            $idUtilisateur = utilisateurConnecte()['id_utilisateur'];
+            $idLieu = $modele->ajouterPepite($donnees, $idUtilisateur);
             foreach ((array) $donnees['types'] as $idType) {
                 $modele->ajouterType($idLieu, (int) $idType);
+            }
+
+            // 3. la photo s'il y en a une : rangée dans public/uploads/lieux/<id du lieu>/
+            if (!empty($_FILES['photo']['name'])) {
+                $type = mime_content_type($_FILES['photo']['tmp_name']);
+                $nomFichier = bin2hex(random_bytes(8)) . '.' . PropositionRequest::TYPES_PHOTO[$type];
+                $dossier = 'uploads/lieux/' . $idLieu;
+                $public = __DIR__ . '/../../public/';
+
+                if (!is_dir($public . $dossier)) {
+                    mkdir($public . $dossier, 0755, true);
+                }
+                move_uploaded_file($_FILES['photo']['tmp_name'], $public . $dossier . '/' . $nomFichier);
+                $modele->ajouterPhoto($idLieu, $dossier . '/' . $nomFichier, $idUtilisateur);
             }
 
             $this->rediriger('proposer', 'Merci ! Votre pépite sera vérifiée par un modérateur.');
