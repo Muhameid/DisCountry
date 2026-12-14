@@ -1,64 +1,232 @@
 <?php
 /**
- * MODÈLE de la table `faq` (id_faq, question, reponse, ordre).
- * C'est l'exemple de référence : à copier pour toute nouvelle table.
+ * MODELE des lieux.
  *
- * Un modèle = une table. C'est le SEUL endroit du projet où l'on écrit du SQL.
- * Il renvoie des tableaux PHP ; il n'affiche rien et ne lit jamais $_POST.
- *
- * RÈGLE : des requêtes PRÉPARÉES uniquement. On écrit ":id" dans le SQL, puis on donne
- * la valeur à part, dans execute(). PDO l'envoie séparément à la base, qui ne peut donc
- * jamais la confondre avec du SQL (protection contre l'injection SQL).
- *   JAMAIS :  "SELECT … WHERE id_faq = $id"
+ * Centralise les requetes SQL relatives aux lieux.
+ * Les donnees sont recuperees uniquement avec des requetes preparees.
  */
-class FaqModel
+class LieuModel
 {
-    /** Toutes les questions, dans l'ordre choisi par l'admin. */
-    public function lister(): array
-    {
-        // Aucune valeur extérieure dans cette requête : query() suffit, pas besoin de prepare().
-        return db()->query('SELECT id_faq, question, reponse, ordre FROM faq ORDER BY ordre, id_faq')
-                   ->fetchAll();
-    }
-
-    /** Une question, ou null si l'id n'existe pas. */
-    public function trouver(int $id): ?array
-    {
-        $requete = db()->prepare('SELECT id_faq, question, reponse, ordre FROM faq WHERE id_faq = :id');
-        $requete->execute(['id' => $id]);
-
-        return $requete->fetch() ?: null; // fetch() renvoie false si rien trouvé -> on renvoie null
-    }
-
-    /** @param array $faq Les données validées par FaqRequest (question, reponse, ordre). */
-    public function ajouter(array $faq): void
+    /**
+     * Recupere les lieux visibles d'un type pour la page d'accueil.
+     *
+     * Les lieux sont classes par moyenne decroissante.
+     * Seuls les lieux valides et actifs sont affiches.
+     */
+    public function listerParType(string $type): array
     {
         $requete = db()->prepare(
-            'INSERT INTO faq (question, reponse, ordre) VALUES (:question, :reponse, :ordre)'
+            'SELECT
+                l.id_lieu,
+                l.nom,
+                l.statut,
+                t.libelle AS type,
+                photo.chemin,
+                COALESCE(avis.nombre_avis, 0) AS nombre_avis,
+                avis.moyenne
+             FROM lieu l
+             INNER JOIN lieu_type lt
+                ON lt.id_lieu = l.id_lieu
+             INNER JOIN type_lieu t
+                ON t.id_type = lt.id_type
+             LEFT JOIN (
+                SELECT
+                    id_lieu,
+                    COUNT(*) AS nombre_avis,
+                    AVG(note) AS moyenne
+                FROM evalue
+                WHERE visible = TRUE
+                GROUP BY id_lieu
+             ) avis
+                ON avis.id_lieu = l.id_lieu
+             LEFT JOIN photo_lieu photo
+                ON photo.id_photo = (
+                    SELECT p.id_photo
+                    FROM photo_lieu p
+                    WHERE p.id_lieu = l.id_lieu
+                      AND p.visible = TRUE
+                    ORDER BY p.ordre, p.id_photo
+                    LIMIT 1
+                )
+             WHERE t.libelle = :type
+               AND l.decision = \'valide\'
+               AND l.actif = TRUE
+             ORDER BY
+                avis.moyenne IS NULL,
+                avis.moyenne DESC,
+                avis.nombre_avis DESC,
+                l.nom ASC'
         );
-        $requete->execute([
-            'question' => $faq['question'],
-            'reponse'  => $faq['reponse'],
-            'ordre'    => (int) $faq['ordre'],
-        ]);
+
+        $requete->execute(['type' => $type]);
+
+        return $requete->fetchAll();
     }
 
-    public function modifier(int $id, array $faq): void
+    /**
+     * Recherche les lieux visibles par nom ou par ville.
+     *
+     * La recherche est effectuee avec LIKE dans une requete preparee.
+     * Seuls les lieux valides et actifs sont retournes.
+     */
+    public function rechercher(string $motCle): array
+    {
+        $motCle = trim($motCle);
+
+        if ($motCle === '') {
+            return [];
+        }
+
+        $requete = db()->prepare(
+            'SELECT
+                l.id_lieu,
+                l.nom,
+                l.statut,
+                v.nom AS ville
+             FROM lieu l
+             INNER JOIN ville v
+                ON v.id_ville = l.id_ville
+             WHERE (
+                l.nom LIKE :recherche_nom
+                OR v.nom LIKE :recherche_ville
+             )
+               AND l.decision = \'valide\'
+               AND l.actif = TRUE
+             ORDER BY l.nom ASC'
+        );
+
+        $recherche = '%' . $motCle . '%';
+
+        $requete->execute([
+            'recherche_nom' => $recherche,
+            'recherche_ville' => $recherche,
+        ]);
+
+        return $requete->fetchAll();
+    }
+
+    /**
+     * Recupere un lieu publiable, ou null s'il n'existe pas.
+     *
+     * Un lieu est publiable uniquement s'il est valide et actif.
+     */
+    public function trouverVisible(int $id): ?array
     {
         $requete = db()->prepare(
-            'UPDATE faq SET question = :question, reponse = :reponse, ordre = :ordre WHERE id_faq = :id'
+            'SELECT
+                l.id_lieu,
+                l.nom,
+                l.statut,
+                l.adresse,
+                l.description,
+                l.conseil,
+                l.prix,
+                l.horaires,
+                l.lien_officiel,
+                v.nom AS ville,
+                u.pseudo AS pseudo_proposeur
+            FROM lieu l
+            INNER JOIN ville v
+                ON v.id_ville = l.id_ville
+            LEFT JOIN utilisateur u
+                ON u.id_utilisateur = l.id_proposeur
+            WHERE l.id_lieu = :id
+              AND l.decision = \'valide\'
+              AND l.actif = TRUE'
         );
-        $requete->execute([
-            'question' => $faq['question'],
-            'reponse'  => $faq['reponse'],
-            'ordre'    => (int) $faq['ordre'],
-            'id'       => $id,
-        ]);
+
+        $requete->execute(['id' => $id]);
+
+        return $requete->fetch() ?: null;
     }
 
-    public function supprimer(int $id): void
+    /**
+     * Recupere les types associes au lieu.
+     */
+    public function listerTypes(int $id): array
     {
-        $requete = db()->prepare('DELETE FROM faq WHERE id_faq = :id');
+        $requete = db()->prepare(
+            'SELECT t.libelle
+             FROM lieu_type lt
+             INNER JOIN type_lieu t ON t.id_type = lt.id_type
+             WHERE lt.id_lieu = :id
+             ORDER BY t.libelle'
+        );
+
         $requete->execute(['id' => $id]);
+
+        return $requete->fetchAll();
+    }
+
+    /**
+     * Recupere uniquement les photos visibles, dans leur ordre d'affichage.
+     */
+    public function listerPhotos(int $id): array
+    {
+        $requete = db()->prepare(
+            'SELECT id_photo, chemin, ordre
+             FROM photo_lieu
+             WHERE id_lieu = :id
+               AND visible = TRUE
+             ORDER BY ordre, id_photo'
+        );
+
+        $requete->execute(['id' => $id]);
+
+        return $requete->fetchAll();
+    }
+
+    /**
+     * Recupere les avis visibles et le pseudo de leur auteur.
+     * La reponse du commercant est incluse.
+     */
+    public function listerAvis(int $id): array
+    {
+        $requete = db()->prepare(
+            'SELECT
+                e.id_utilisateur,
+                e.note,
+                e.commentaire,
+                e.date_visite,
+                e.date_avis,
+                e.reponse,
+                u.pseudo
+             FROM evalue e
+             INNER JOIN utilisateur u
+                ON u.id_utilisateur = e.id_utilisateur
+             WHERE e.id_lieu = :id
+               AND e.visible = TRUE
+             ORDER BY e.date_avis DESC'
+        );
+
+        $requete->execute(['id' => $id]);
+
+        return $requete->fetchAll();
+    }
+
+    /**
+     * Calcule la moyenne et le nombre d'avis visibles.
+     */
+    public function statistiquesAvis(int $id): array
+    {
+        $requete = db()->prepare(
+            'SELECT
+                COUNT(*) AS nombre_avis,
+                AVG(note) AS moyenne
+             FROM evalue
+             WHERE id_lieu = :id
+               AND visible = TRUE'
+        );
+
+        $requete->execute(['id' => $id]);
+
+        $statistiques = $requete->fetch();
+
+        return [
+            'nombre_avis' => (int) $statistiques['nombre_avis'],
+            'moyenne' => $statistiques['moyenne'] !== null
+                ? (float) $statistiques['moyenne']
+                : null,
+        ];
     }
 }

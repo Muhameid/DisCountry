@@ -1,4 +1,3 @@
-
 <?php
 /**
  * MODELE de la fiche individuelle d'un lieu.

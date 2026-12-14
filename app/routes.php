@@ -16,10 +16,11 @@
 $routes = [
     // --- Pages publiques -----------------------------------------------------
     'accueil'           => ['AccueilController', 'index'],   // Maëlle
+    'recherche'         => ['RechercheController', 'index'],        // Maëlle    
     'villes'            => ['VilleController', 'index'],     // Timothy
     'lieux'             => ['LieuController', 'index'],      // Olivier
     'lieu'              => ['LieuController', 'voir'],       // Olivier - fiche individuelle
-    'lieu/signaler' => ['SignalementController', 'signaler'],
+    'lieu/signaler' => ['SignalementController', 'signaler'], // Maëlle
     'faq'               => ['FaqController', 'index'],
     'contact'           => ['ContactController', 'index'],   // Patricia
     'cgu'               => ['PageController', 'cgu'],        // Patricia

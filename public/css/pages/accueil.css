@@ -1,0 +1,229 @@
+/* En-tête de la page d'accueil */
+
+.accueil-entete {
+    margin-bottom: 35px;
+    text-align: center;
+}
+
+.accueil-entete h1 {
+    margin-bottom: 12px;
+    font-size: 2rem;
+}
+
+.accueil-entete p {
+    max-width: 650px;
+    margin: 0 auto;
+    line-height: 1.6;
+    color: #666;
+}
+
+/* Barre de recherche */
+
+.formulaire-recherche {
+    max-width: 650px;
+    margin: 25px auto 0;
+    text-align: left;
+}
+
+.formulaire-recherche label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.champ-recherche {
+    display: flex;
+    gap: 10px;
+}
+
+.champ-recherche input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-radius: var(--rayon-coins);
+    font: inherit;
+}
+
+.champ-recherche button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: var(--rayon-coins);
+    background-color: var(--couleur-principale);
+    color: white;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.champ-recherche button:hover {
+    opacity: 0.9;
+}
+
+.formulaire-recherche input:focus-visible,
+.formulaire-recherche button:focus-visible {
+    outline: 3px solid var(--couleur-principale);
+    outline-offset: 3px;
+}
+
+/* Conteneur des lieux */
+
+.accueil-lieux {
+    display: flex;
+    flex-direction: column;
+    gap: 35px;
+    margin-top: 30px;
+}
+
+/* Sections par catégorie */
+
+.section-type-lieux {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.section-type-lieux h2 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+/* Conteneur des cartes */
+
+.cartes-lieux {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 20px;
+}
+
+/* Carte d'un lieu */
+
+.carte-lieu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px;
+    border-radius: var(--rayon-coins);
+    background-color: var(--couleur-blanc);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.carte-lieu:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* Photo du lieu */
+
+.photo-carte-lieu {
+    display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: var(--rayon-coins);
+    transition: transform 0.3s ease;
+}
+
+.photo-absente {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #eeeeee;
+    color: #777;
+    font-size: 0.9rem;
+}
+
+.carte-lieu:hover .photo-carte-lieu {
+    transform: scale(1.02);
+}
+
+/* Lien vers la fiche du lieu */
+
+.carte-lieu a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.carte-lieu a:hover h3 {
+    text-decoration: underline;
+}
+
+.carte-lieu a:focus-visible {
+    outline: 3px solid var(--couleur-principale);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.carte-lieu h3 {
+    margin: 8px 0;
+    font-size: 1.15rem;
+}
+
+/* Informations du lieu */
+
+.carte-lieu p {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+/* Pastilles de statut */
+
+.pastille {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.pastille-pepite {
+    background-color: #e5f3e8;
+    color: #287a3e;
+}
+
+.pastille-celebre {
+    background-color: #fff0d6;
+    color: #9a6500;
+}
+
+/* Adaptation mobile */
+
+@media screen and (max-width: 600px) {
+    .cartes-lieux {
+        grid-template-columns: 1fr;
+    }
+
+    .photo-carte-lieu {
+        height: 180px;
+    }
+
+    .accueil-lieux {
+        gap: 25px;
+    }
+
+    .champ-recherche {
+        flex-direction: column;
+    }
+
+    .champ-recherche button {
+        width: 100%;
+    }
+}
+
+/* Respect des préférences de réduction des animations */
+
+@media (prefers-reduced-motion: reduce) {
+    .carte-lieu,
+    .photo-carte-lieu {
+        transition: none;
+    }
+
+    .carte-lieu:hover {
+        transform: none;
+    }
+
+    .carte-lieu:hover .photo-carte-lieu {
+        transform: none;
+    }
+}
