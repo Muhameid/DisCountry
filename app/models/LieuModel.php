@@ -1,13 +1,69 @@
 
 <?php
 /**
- * MODELE de la fiche individuelle d'un lieu.
+ * MODELE des lieux.
  *
- * Toutes les requetes SQL relatives a la fiche sont centralisees ici.
+ * Centralise les requetes SQL relatives aux lieux.
  * Les donnees sont recuperees uniquement avec des requetes preparees.
  */
 class LieuModel
 {
+    /**
+     * Recupere les lieux visibles d'un type pour la page d'accueil.
+     *
+     * Les lieux sont classes par moyenne decroissante.
+     * Seuls les lieux valides et actifs sont affiches.
+     */
+    public function listerParType(string $type): array
+    {
+        $requete = db()->prepare(
+            'SELECT
+                l.id_lieu,
+                l.nom,
+                l.statut,
+                t.libelle AS type,
+                photo.chemin,
+                COALESCE(avis.nombre_avis, 0) AS nombre_avis,
+                avis.moyenne
+             FROM lieu l
+             INNER JOIN lieu_type lt
+                ON lt.id_lieu = l.id_lieu
+             INNER JOIN type_lieu t
+                ON t.id_type = lt.id_type
+             LEFT JOIN (
+                SELECT
+                    id_lieu,
+                    COUNT(*) AS nombre_avis,
+                    AVG(note) AS moyenne
+                FROM evalue
+                WHERE visible = TRUE
+                GROUP BY id_lieu
+             ) avis
+                ON avis.id_lieu = l.id_lieu
+             LEFT JOIN photo_lieu photo
+                ON photo.id_photo = (
+                    SELECT p.id_photo
+                    FROM photo_lieu p
+                    WHERE p.id_lieu = l.id_lieu
+                      AND p.visible = TRUE
+                    ORDER BY p.ordre, p.id_photo
+                    LIMIT 1
+                )
+             WHERE t.libelle = :type
+               AND l.decision = \'valide\'
+               AND l.actif = TRUE
+             ORDER BY
+                avis.moyenne IS NULL,
+                avis.moyenne DESC,
+                avis.nombre_avis DESC,
+                l.nom ASC'
+        );
+
+        $requete->execute(['type' => $type]);
+
+        return $requete->fetchAll();
+    }
+
     /**
      * Recupere un lieu publiable, ou null s'il n'existe pas.
      *
