@@ -3,14 +3,18 @@
  * GABARIT — haut de toutes les pages. Ne pas modifier pour une seule page.
  *
  * Variables fournies par rendreVue() (app/outils.php) :
- *   $titre       texte de l'onglet (ou null)
- *   $css         nom du fichier CSS propre à la page (ou null)
- *   $messages    messages à afficher une fois ("Question ajoutée.")
- *   $utilisateur l'utilisateur connecté, ou null pour un visiteur
  *
- * Les chemins "css/…", "img/…", "js/…" sont relatifs à public/ : comme TOUTES les pages
- * passent par public/index.php, ils fonctionnent partout, quel que soit le nom du
- * dossier d'installation.
+ * @var string|null $titre
+ * @var string|null $css
+ * @var array $messages
+ * @var array|null $utilisateur
+ *
+ * $titre       Texte de l'onglet.
+ * $css         Nom du fichier CSS propre à la page.
+ * $messages    Messages flash à afficher une fois.
+ * $utilisateur Utilisateur connecté, ou null pour un visiteur.
+ *
+ * Les chemins "css/…", "img/…", "js/…" sont relatifs à public/.
  */
 ?>
 <!DOCTYPE html>
@@ -38,6 +42,12 @@
             <a href="?route=lieux">Lieux</a>
             <?php if ($utilisateur !== null && $utilisateur['code_role'] === 'admin'): ?>
                 <a href="?route=admin/faq">Backoffice</a>
+            <?php endif; ?>
+            <?php if (
+                $utilisateur !== null
+                && in_array($utilisateur['code_role'], ['moderateur', 'admin'], true)
+            ): ?>
+                <a href="?route=moderation/propositions">Modération</a>
             <?php endif; ?>
             <?php if ($utilisateur !== null): ?>
                 <span><?= e($utilisateur['pseudo']) ?></span>

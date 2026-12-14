@@ -29,6 +29,11 @@ $routes = [
     'admin/faq/ajouter'   => ['FaqController', 'adminAjouter'],
     'admin/faq/modifier'  => ['FaqController', 'adminModifier'],   // + &id=…
     'admin/faq/supprimer' => ['FaqController', 'adminSupprimer'],  // formulaire POST uniquement
+
+    // --- Modération des propositions de lieux -------------------------------
+    'moderation/propositions'          => ['ModerationController', 'propositions'],
+    'moderation/propositions/valider'  => ['ModerationController', 'valider'],
+    'moderation/propositions/refuser'  => ['ModerationController', 'refuser'],
 ];
 
 // --- Route de test, en local UNIQUEMENT ------------------------------------------
@@ -39,7 +44,7 @@ $depuisCetOrdinateur = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::
 
 if (MODE_DEV && $depuisCetOrdinateur) {
     $routes['dev/connexion-admin'] = ['DevController', 'connexionAdmin'];
-    $routes['dev/deconnexion']     = ['DevController', 'deconnexion'];
+    $routes['dev/deconnexion'] = ['DevController', 'deconnexion'];
 }
 
 return $routes;
