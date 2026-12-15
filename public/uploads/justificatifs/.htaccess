@@ -1,0 +1,2 @@
+# Les justificatifs ne doivent jamais etre accessibles directement par URL.
+Require all denied

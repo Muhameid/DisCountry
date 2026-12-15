@@ -30,8 +30,14 @@ $routes = [
     // --- Backoffice (chaque méthode commence par $this->exigerRole(...)) ------
     'admin/faq'           => ['FaqController', 'adminListe'],
     'admin/faq/ajouter'   => ['FaqController', 'adminAjouter'],
-    'admin/faq/modifier'  => ['FaqController', 'adminModifier'],   // + &id=…
-    'admin/faq/supprimer' => ['FaqController', 'adminSupprimer'],  // formulaire POST uniquement
+    'admin/faq/modifier'  => ['FaqController', 'adminModifier'],
+    'admin/faq/supprimer' => ['FaqController', 'adminSupprimer'],
+
+    // --- Modération des revendications (issue #39) ----------------------------
+    'moderation/revendications'          => ['RevendicationController', 'liste'],
+    'moderation/revendications/preuve' => ['RevendicationController', 'voirPreuve'],
+    'moderation/revendications/accepter' => ['RevendicationController', 'accepter'],
+    'moderation/revendications/refuser'  => ['RevendicationController', 'refuser'],
 ];
 
 // --- Route de test, en local UNIQUEMENT ------------------------------------------

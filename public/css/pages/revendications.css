@@ -1,0 +1,145 @@
+
+/* =========================================================================
+   MODERATION DES REVENDICATIONS
+   ========================================================================= */
+
+.liste-revendications {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.carte-revendication {
+    background-color: var(--couleur-blanc);
+    border-radius: var(--rayon-coins);
+    padding: 1.5rem;
+    margin-bottom: 0.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.revendication-entete {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.revendication-entete h2 {
+    margin: 0;
+}
+
+.statut-revendication {
+    background-color: #fff3cd;
+    color: #856404;
+    border-radius: 20px;
+    padding: 0.35rem 0.8rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.revendication-informations {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.revendication-informations section {
+    background-color: #f7f9fa;
+    border-radius: var(--rayon-coins);
+    padding: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.revendication-informations h3 {
+    margin-top: 0;
+    margin-bottom: 0.8rem;
+}
+
+.revendication-informations p {
+    margin: 0.4rem 0;
+}
+
+.note-justificatif {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.actions-revendication {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #ddd;
+}
+
+.actions-revendication form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8rem;
+}
+
+.formulaire-refus {
+    width: 100%;
+}
+
+.formulaire-refus textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 0.8rem;
+    border: 1px solid #ccc;
+    border-radius: var(--rayon-coins);
+    font: inherit;
+    resize: vertical;
+}
+
+.bouton-accepter,
+.bouton-refuser {
+    border: none;
+    border-radius: var(--rayon-coins);
+    padding: 0.7rem 1rem;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.bouton-accepter {
+    background-color: #287a46;
+    color: white;
+}
+
+.bouton-accepter:hover {
+    background-color: #1e6036;
+}
+
+.bouton-refuser {
+    background-color: #b83232;
+    color: white;
+}
+
+.bouton-refuser:hover {
+    background-color: #922626;
+}
+
+.absence-revendications {
+    background-color: var(--couleur-blanc);
+    border-radius: var(--rayon-coins);
+    padding: 1.5rem;
+}
+
+@media (max-width: 600px) {
+    .carte-revendication {
+        padding: 1rem;
+    }
+
+    .actions-revendication {
+        grid-template-columns: 1fr;
+    }
+
+    .revendication-entete {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
