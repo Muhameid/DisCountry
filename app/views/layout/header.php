@@ -91,6 +91,3 @@ if (!isset($utilisateur)) {
     <?php foreach ($messages as $message): ?>
         <p class="message-flash message-flash-<?= e($message['type']) ?>"><?= e($message['texte']) ?></p>
     <?php endforeach; ?>
-</main>
-</body>
-</html>
