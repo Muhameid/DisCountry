@@ -12,8 +12,8 @@
             <h1>Bienvenue sur DisCountry !</h1>
 
             <p>
-                Decouvre les meilleures adresses et activites pres de chez toi.
-                Que tu souhaites manger, visiter, faire une activite ou sortir,
+                Découvre les meilleures adresses et activités près de chez toi.
+                Que tu souhaites manger, visiter, faire une activité ou sortir,
                 trouve le lieu qui te correspond !
             </p>
         </div>
