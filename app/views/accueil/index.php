@@ -6,128 +6,143 @@
  */
 ?>
 
-<section class="accueil-entete">
-    <h1>Bienvenue sur DisCountry !</h1>
+<div class="page-accueil">
+    <section class="accueil-entete">
+        <div class="accueil-intro">
+            <h1>Bienvenue sur DisCountry !</h1>
 
-    <p>
-        Decouvre les meilleures adresses et activites pres de chez toi.
-        Que tu souhaites manger, visiter, faire une activite ou sortir,
-        trouve le lieu qui te correspond !
-    </p>
-
-    <form action="" method="GET" class="formulaire-recherche">
-        <input type="hidden" name="route" value="recherche">
-
-        <label for="mot-cle-recherche">
-            Rechercher un lieu ou une ville
-        </label>
-
-        <div class="champ-recherche">
-            <input
-                type="search"
-                id="mot-cle-recherche"
-                name="q"
-                placeholder="Exemple : Paris, restaurant..."
-                required
-            >
-
-            <button type="submit">
-                Rechercher
-            </button>
+            <p>
+                Decouvre les meilleures adresses et activites pres de chez toi.
+                Que tu souhaites manger, visiter, faire une activite ou sortir,
+                trouve le lieu qui te correspond !
+            </p>
         </div>
-    </form>
-</section>
 
-<main class="accueil-lieux">
+        <form action="" method="GET" class="formulaire-recherche">
+            <input type="hidden" name="route" value="recherche">
 
-    <?php foreach ($lieuxParType as $type => $lieux): ?>
+            <label for="mot-cle-recherche">
+                Rechercher un lieu ou une ville
+            </label>
 
-        <section class="section-type-lieux">
+            <div class="champ-recherche">
+                <input
+                    type="search"
+                    id="mot-cle-recherche"
+                    name="q"
+                    placeholder="Exemple : Paris, restaurant..."
+                    required
+                >
 
-            <h2><?= e($type) ?></h2>
+                <button type="submit">
+                    Rechercher
+                </button>
+            </div>
+        </form>
+    </section>
 
-            <?php if (!empty($lieux)): ?>
+    <div class="accueil-lieux">
 
-                <div class="cartes-lieux">
+        <?php foreach ($lieuxParType as $type => $lieux): ?>
 
-                    <?php foreach ($lieux as $lieu): ?>
+            <section class="section-type-lieux">
 
-                        <article class="carte-lieu">
+                <h2><?= e($type) ?></h2>
 
-                            <a href="?route=lieu&id=<?= (int) $lieu['id_lieu'] ?>">
+                <?php if (!empty($lieux)): ?>
 
-                                <?php if (!empty($lieu['chemin'])): ?>
+                    <div class="cartes-lieux">
 
-                                    <img
-                                        class="photo-carte-lieu"
-                                        src="<?= e($lieu['chemin']) ?>"
-                                        alt="<?= e($lieu['nom']) ?>"
-                                        loading="lazy"
-                                    >
+                        <?php foreach ($lieux as $lieu): ?>
+
+                            <article class="carte-lieu">
+
+                                <a href="?route=lieu&id=<?= (int) $lieu['id_lieu'] ?>">
+
+                                    <div class="carte-lieu-media">
+                                        <?php if (!empty($lieu['chemin'])): ?>
+
+                                            <img
+                                                class="photo-carte-lieu"
+                                                src="<?= e($lieu['chemin']) ?>"
+                                                alt="<?= e($lieu['nom']) ?>"
+                                                loading="lazy"
+                                            >
+
+                                        <?php else: ?>
+
+                                            <div class="photo-carte-lieu photo-absente">
+                                                Aucune photo disponible
+                                            </div>
+
+                                        <?php endif; ?>
+
+                                        <?php if ((int) $lieu['nombre_photos'] > 0): ?>
+                                            <span class="compteur-photos">
+                                                <?= (int) $lieu['nombre_photos'] ?>
+                                                photos
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
+
+                                    <h3>
+                                        <?= e($lieu['nom']) ?>
+                                    </h3>
+
+                                </a>
+
+                                <p class="carte-lieu-type">
+                                    <?= e($lieu['type']) ?>
+                                </p>
+
+                                <?php if ($lieu['moyenne'] !== null): ?>
+
+                                    <p class="carte-lieu-avis">
+                                        ⭐ <?= number_format((float) $lieu['moyenne'], 1, ',', ' ') ?>/5
+                                    </p>
 
                                 <?php else: ?>
 
-                                    <div class="photo-carte-lieu photo-absente">
-                                        Aucune photo disponible
-                                    </div>
+                                    <p class="carte-lieu-avis">Pas encore d'avis</p>
 
                                 <?php endif; ?>
 
-                                <h3>
-                                    <?= e($lieu['nom']) ?>
-                                </h3>
-
-                            </a>
-
-                            <p>
-                                <?= e($lieu['type']) ?>
-                            </p>
-
-                            <?php if ($lieu['moyenne'] !== null): ?>
-
-                                <p>
-                                    ⭐ <?= number_format((float) $lieu['moyenne'], 1, ',', ' ') ?>/5
+                                <p class="carte-lieu-avis">
+                                    <?= (int) $lieu['nombre_avis'] ?>
+                                    avis
                                 </p>
 
-                            <?php else: ?>
+                                <?php if ($lieu['statut'] === 'pepite'): ?>
 
-                                <p>Aucun avis pour le moment</p>
+                                    <span class="pastille pastille-pepite">
+                                        Pépite
+                                    </span>
 
-                            <?php endif; ?>
+                                <?php elseif ($lieu['statut'] === 'celebre'): ?>
 
-                            <p>
-                                <?= (int) $lieu['nombre_avis'] ?>
-                                avis
-                            </p>
+                                    <span class="pastille pastille-celebre">
+                                        Célèbre
+                                    </span>
 
-                            <?php if ($lieu['statut'] === 'pepite'): ?>
+                                <?php endif; ?>
 
-                                <span class="pastille pastille-pepite">
-                                    Pépite
-                                </span>
+                            </article>
 
-                            <?php elseif ($lieu['statut'] === 'celebre'): ?>
+                        <?php endforeach; ?>
 
-                                <span class="pastille pastille-celebre">
-                                    Célèbre
-                                </span>
+                    </div>
 
-                            <?php endif; ?>
+                <?php else: ?>
 
-                        </article>
+                    <p class="accueil-vide">
+                        Aucun lieu disponible dans cette catégorie pour le moment.
+                    </p>
 
-                    <?php endforeach; ?>
+                <?php endif; ?>
 
-                </div>
+            </section>
 
-            <?php else: ?>
+        <?php endforeach; ?>
 
-                <p>Aucun lieu disponible dans cette catégorie pour le moment.</p>
-
-            <?php endif; ?>
-
-        </section>
-
-    <?php endforeach; ?>
-
-</main>
+    </div>
+</div>

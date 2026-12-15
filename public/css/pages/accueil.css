@@ -227,3 +227,316 @@
         transform: none;
     }
 }
+
+/* Accueil : fond lumineux et panneaux vitres */
+
+.page-accueil {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    max-width: 1280px;
+    min-height: calc(100vh - var(--hauteur-entete));
+    margin: 0 auto;
+    padding: 48px 32px 72px;
+}
+
+.page-accueil::before,
+.page-accueil::after {
+    position: absolute;
+    z-index: -1;
+    content: "";
+    border-radius: 50%;
+    filter: blur(105px);
+    pointer-events: none;
+}
+
+.page-accueil::before {
+    top: 22%;
+    left: -230px;
+    width: 560px;
+    height: 560px;
+    background: rgba(225, 118, 100, .34);
+}
+
+.page-accueil::after {
+    top: 2%;
+    right: -250px;
+    width: 640px;
+    height: 640px;
+    background: rgba(47, 115, 112, .31);
+}
+
+.page-accueil .accueil-entete {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr);
+    align-items: center;
+    gap: 40px;
+    margin: 0 0 54px;
+    padding: 42px 48px;
+    border: 1px solid rgba(255, 255, 255, .68);
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(244, 230, 216, .58), rgba(234, 219, 203, .32));
+    -webkit-backdrop-filter: blur(28px) saturate(1.45);
+    backdrop-filter: blur(28px) saturate(1.45);
+    box-shadow: 0 30px 70px -38px rgba(30, 57, 86, .38), inset 0 1px 0 rgba(255, 255, 255, .72);
+    text-align: left;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+    .page-accueil .accueil-entete,
+    .page-accueil .carte-lieu {
+        background: #F1E4D7;
+    }
+}
+
+.page-accueil .accueil-intro h1 {
+    margin: 0 0 14px;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    line-height: 1.05;
+}
+
+.page-accueil .accueil-intro p {
+    max-width: 52ch;
+    margin: 0;
+    color: rgba(30, 57, 86, .72);
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.page-accueil .formulaire-recherche {
+    max-width: none;
+    margin: 0;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, .72);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, .34);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+}
+
+.page-accueil .formulaire-recherche label {
+    margin: 0 0 10px 8px;
+    color: var(--couleur-marine);
+}
+
+.page-accueil .champ-recherche {
+    gap: 8px;
+    padding: 4px;
+    border: 1px solid rgba(30, 57, 86, .12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .72);
+}
+
+.page-accueil .champ-recherche input {
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+}
+
+.page-accueil .champ-recherche input:focus-visible {
+    outline: 2px solid var(--couleur-teal);
+    outline-offset: -2px;
+}
+
+.page-accueil .champ-recherche button {
+    flex: 0 0 auto;
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: var(--couleur-marine);
+    color: var(--couleur-blanc);
+}
+
+.page-accueil .champ-recherche button:hover {
+    background: var(--couleur-teal);
+    opacity: 1;
+}
+
+.page-accueil .formulaire-recherche button:focus-visible,
+.page-accueil .carte-lieu a:focus-visible {
+    outline: 3px solid var(--couleur-teal);
+    outline-offset: 3px;
+}
+
+.page-accueil .accueil-lieux {
+    gap: 52px;
+    margin-top: 0;
+}
+
+.page-accueil .section-type-lieux {
+    gap: 18px;
+}
+
+.page-accueil .section-type-lieux h2 {
+    font-size: clamp(1.7rem, 3vw, 2.1rem);
+}
+
+.page-accueil .cartes-lieux {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.page-accueil .carte-lieu {
+    position: relative;
+    gap: 10px;
+    overflow: hidden;
+    padding: 10px 10px 18px;
+    border: 1px solid rgba(255, 255, 255, .72);
+    border-radius: 26px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, .62), rgba(244, 230, 216, .34));
+    -webkit-backdrop-filter: blur(22px) saturate(1.35);
+    backdrop-filter: blur(22px) saturate(1.35);
+    box-shadow: 0 22px 48px -30px rgba(30, 57, 86, .42), inset 0 1px 0 rgba(255, 255, 255, .78);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.page-accueil .carte-lieu:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 28px 54px -30px rgba(30, 57, 86, .5), inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+
+.page-accueil .carte-lieu a {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.page-accueil .carte-lieu-media {
+    position: relative;
+}
+
+.page-accueil .photo-carte-lieu {
+    height: auto;
+    aspect-ratio: 1.45;
+    border-radius: 20px;
+    transition: transform .3s ease;
+}
+
+.page-accueil .photo-absente {
+    min-height: 180px;
+    background: linear-gradient(135deg, rgba(30, 57, 86, .08), rgba(47, 115, 112, .12));
+    color: rgba(30, 57, 86, .64);
+}
+
+.page-accueil .carte-lieu:hover .photo-carte-lieu {
+    transform: scale(1.025);
+}
+
+.page-accueil .compteur-photos {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 5px 10px;
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 999px;
+    background: rgba(30, 57, 86, .78);
+    color: var(--couleur-blanc);
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.page-accueil .carte-lieu h3 {
+    margin: 4px 2px 0;
+    font-family: var(--police-texte);
+    font-size: 1.15rem;
+    line-height: 1.35;
+}
+
+.page-accueil .carte-lieu p {
+    margin: 0 2px;
+    color: rgba(30, 57, 86, .68);
+    font-size: .92rem;
+}
+
+.page-accueil .pastille {
+    align-self: flex-start;
+    margin: 2px 2px 0;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--couleur-marine);
+    color: var(--couleur-blanc);
+}
+
+.page-accueil .pastille-pepite {
+    background: var(--couleur-terracotta);
+    color: var(--couleur-blanc);
+}
+
+.page-accueil .pastille-celebre {
+    background: var(--couleur-marine);
+    color: var(--couleur-blanc);
+}
+
+.page-accueil .accueil-vide {
+    margin: 0;
+    padding: 20px 22px;
+    border: 1px solid rgba(255, 255, 255, .65);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .34);
+    color: rgba(30, 57, 86, .7);
+}
+
+@media (max-width: 1050px) {
+    .page-accueil .cartes-lieux {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .page-accueil {
+        padding: 28px 20px 48px;
+    }
+
+    .page-accueil .accueil-entete {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 32px 26px;
+        border-radius: 24px;
+    }
+
+    .page-accueil .cartes-lieux {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .page-accueil .accueil-lieux {
+        gap: 38px;
+    }
+}
+
+@media (max-width: 520px) {
+    .page-accueil {
+        padding-inline: 14px;
+    }
+
+    .page-accueil .accueil-entete {
+        padding: 28px 20px;
+    }
+
+    .page-accueil .champ-recherche {
+        flex-direction: column;
+        border-radius: 20px;
+    }
+
+    .page-accueil .champ-recherche button {
+        width: 100%;
+    }
+
+    .page-accueil .cartes-lieux {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-accueil .carte-lieu,
+    .page-accueil .photo-carte-lieu {
+        transition: none;
+    }
+
+    .page-accueil .carte-lieu:hover,
+    .page-accueil .carte-lieu:hover .photo-carte-lieu {
+        transform: none;
+    }
+}

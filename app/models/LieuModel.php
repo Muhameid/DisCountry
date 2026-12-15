@@ -18,6 +18,7 @@ class LieuModel
                 l.nom,
                 l.statut,
                 t.libelle AS type,
+                COALESCE(photos.nombre_photos, 0) AS nombre_photos,
                 photo.chemin,
                 COALESCE(avis.nombre_avis, 0) AS nombre_avis,
                 avis.moyenne
@@ -26,6 +27,13 @@ class LieuModel
                 ON lt.id_lieu = l.id_lieu
              INNER JOIN type_lieu t
                 ON t.id_type = lt.id_type
+             LEFT JOIN (
+                SELECT id_lieu, COUNT(*) AS nombre_photos
+                FROM photo_lieu
+                WHERE visible = TRUE
+                GROUP BY id_lieu
+             ) photos
+                ON photos.id_lieu = l.id_lieu
              LEFT JOIN (
                 SELECT
                     id_lieu,

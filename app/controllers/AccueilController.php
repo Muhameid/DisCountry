@@ -16,7 +16,8 @@ class AccueilController extends Controller
             'accueil/index',
             ['lieuxParType' => $lieuxParType],
             titre: 'Accueil - DisCountry',
-            css: 'accueil'
+            css: 'accueil',
+            theme: 'verre'
         );
     }
 }
