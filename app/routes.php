@@ -48,6 +48,10 @@ $routes = [
     'moderation/propositions/refuser' => ['PropositionController', 'refuser'], // formulaire POST
     'admin/etiquettes'  => ['EtiquetteController', 'adminListe'],
     'admin/etiquettes/supprimer' => ['EtiquetteController', 'adminSupprimer'], // formulaire POST
+    'admin/lieux'        => ['LieuAdminController', 'adminListe'],
+    'admin/lieux/ajouter' => ['LieuAdminController', 'adminAjouter'],
+    'admin/lieux/modifier' => ['LieuAdminController', 'adminModifier'],
+    'admin/lieux/activer' => ['LieuAdminController', 'adminActiver'], // formulaire POST
 
     // Mouhammed
 

@@ -209,4 +209,92 @@ class LieuModel
 
         return $requete->rowCount() === 1;
     }
+
+    // --- Backoffice : lieux célèbres (Cédric) ---
+
+    // Tous les lieux validés (célèbres et pépites), actifs ou non, pour la page admin
+    public function listerPourAdmin(): array
+    {
+        return db()->query(
+            "SELECT l.id_lieu, l.nom, l.statut, l.actif, v.nom AS ville
+             FROM lieu l
+             INNER JOIN ville v ON v.id_ville = l.id_ville
+             WHERE l.decision = 'valide'
+             ORDER BY l.statut, l.nom"
+        )->fetchAll();
+    }
+
+    // Un lieu validé, même désactivé (trouverVisible d'Olivier ne renvoie que les lieux actifs)
+    public function trouver(int $id): ?array
+    {
+        $requete = db()->prepare("SELECT * FROM lieu WHERE id_lieu = :id AND decision = 'valide'");
+        $requete->execute(['id' => $id]);
+        return $requete->fetch() ?: null;
+    }
+
+    // Les id des types d'un lieu, pour recocher les cases dans le formulaire
+    public function listerIdTypes(int $id): array
+    {
+        $requete = db()->prepare('SELECT id_type FROM lieu_type WHERE id_lieu = :id');
+        $requete->execute(['id' => $id]);
+        return $requete->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    // Un lieu célèbre est choisi par l'équipe : il est validé tout de suite, par l'admin
+    public function ajouterCelebre(array $lieu, int $idAdmin): int
+    {
+        $requete = db()->prepare(
+            "INSERT INTO lieu (nom, statut, adresse, description, prix, horaires, lien_officiel, id_ville,
+                               decision, date_decision, id_moderateur)
+             VALUES (:nom, 'celebre', :adresse, :description, :prix, :horaires, :lien_officiel, :id_ville,
+                     'valide', NOW(), :id_admin)"
+        );
+        $requete->execute([
+            'nom'           => $lieu['nom'],
+            'adresse'       => $lieu['adresse'],
+            'description'   => $lieu['description'] ?: null,
+            'prix'          => $lieu['prix'] ?: null,
+            'horaires'      => $lieu['horaires'] ?: null,
+            'lien_officiel' => $lieu['lien_officiel'] ?: null,
+            'id_ville'      => (int) $lieu['id_ville'],
+            'id_admin'      => $idAdmin,
+        ]);
+
+        return (int) db()->lastInsertId();
+    }
+
+    // Modifier un lieu, et lui donner ou lui retirer le statut célèbre
+    public function modifier(int $id, array $lieu): void
+    {
+        $requete = db()->prepare(
+            'UPDATE lieu SET nom = :nom, statut = :statut, adresse = :adresse, description = :description,
+                             prix = :prix, horaires = :horaires, lien_officiel = :lien_officiel, id_ville = :id_ville
+             WHERE id_lieu = :id'
+        );
+        $requete->execute([
+            'nom'           => $lieu['nom'],
+            'statut'        => $lieu['statut'],
+            'adresse'       => $lieu['adresse'],
+            'description'   => $lieu['description'] ?: null,
+            'prix'          => $lieu['prix'] ?: null,
+            'horaires'      => $lieu['horaires'] ?: null,
+            'lien_officiel' => $lieu['lien_officiel'] ?: null,
+            'id_ville'      => (int) $lieu['id_ville'],
+            'id'            => $id,
+        ]);
+    }
+
+    // On enlève tous les types d'un lieu avant de remettre ceux qui sont cochés
+    public function supprimerTypes(int $id): void
+    {
+        $requete = db()->prepare('DELETE FROM lieu_type WHERE id_lieu = :id');
+        $requete->execute(['id' => $id]);
+    }
+
+    // Désactiver = masquer le lieu du site sans le supprimer (ses avis restent)
+    public function changerActif(int $id, bool $actif): void
+    {
+        $requete = db()->prepare('UPDATE lieu SET actif = :actif WHERE id_lieu = :id');
+        $requete->execute(['actif' => $actif ? 1 : 0, 'id' => $id]);
+    }
 }
