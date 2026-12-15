@@ -49,7 +49,7 @@
     padding: 12px 20px;
     border: none;
     border-radius: var(--rayon-coins);
-    background-color: var(--couleur-principale);
+    background-color: var(--couleur-marine);
     color: white;
     font: inherit;
     font-weight: bold;
@@ -62,7 +62,7 @@
 
 .formulaire-recherche input:focus-visible,
 .formulaire-recherche button:focus-visible {
-    outline: 3px solid var(--couleur-principale);
+    outline: 3px solid var(--couleur-marine);
     outline-offset: 3px;
 }
 
@@ -150,7 +150,7 @@
 }
 
 .carte-lieu a:focus-visible {
-    outline: 3px solid var(--couleur-principale);
+    outline: 3px solid var(--couleur-marine);
     outline-offset: 4px;
     border-radius: 4px;
 }

@@ -21,7 +21,8 @@ const MODE_DEV = true;
 // ---------------------------------------------------------------------------
 // Ne jamais commit ce fichier avec un vrai mot de passe dedans.
 const BDD_HOTE         = 'localhost';
-const BDD_NOM          = 'discountry';
+$nomBase = getenv('DISCOUNTRY_BDD_NOM');
+define('BDD_NOM', $nomBase !== false && $nomBase !== '' ? $nomBase : 'discountry');
 const BDD_UTILISATEUR  = 'root';
 const BDD_MOT_DE_PASSE = '';
 
