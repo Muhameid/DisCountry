@@ -338,7 +338,8 @@
 }
 
 .vl-grille-villes {
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    /* 270px minimum : 4 cartes par rangee sur ordinateur, 1 sur telephone */
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
 }
 
 .vl-grille-lieux {
@@ -364,7 +365,7 @@
 }
 
 .vl-photo-ville {
-    height: 300px;
+    height: 230px;
 }
 
 .vl-photo-absente {
@@ -381,7 +382,7 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 20px 22px;
+    padding: 16px 18px;
     color: #FFFFFF;
     text-decoration: none;
 }
@@ -390,9 +391,16 @@
     text-decoration: none;
 }
 
+/* Sur les cartes (plus etroites), la region est plus petite et moins espacee
+   pour tenir sur une ligne ("AUVERGNE-RHÔNE-ALPES"). */
+.vl-nom-sur-photo .vl-hero-region {
+    font-size: 11px;
+    letter-spacing: .1em;
+}
+
 .vl-nom-ville {
     font-family: var(--nom-ville);
-    font-size: 52px;
+    font-size: 40px;
     line-height: 1;
     text-shadow: 0 4px 24px rgba(0, 0, 0, .35);
 }
@@ -466,7 +474,126 @@
     font-size: 14px;
 }
 
-/* ---------- 8. Grand ecran ---------- */
+/* ---------- 8. Badges des types de lieux (Manger, Voir, Faire, Sortir) ---------- */
+
+.vl-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 4px;
+}
+
+/* Meme forme que les pastilles "Célèbre" / "Pépite", en version claire :
+   on distingue ainsi le statut (pastille pleine) du type (badge clair). */
+.vl-type {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: var(--rayon-coins);
+    border: 1px solid currentColor;
+    background: rgba(255, 255, 255, .55);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.vl-type-manger { color: #B74A38; } /* terracotta */
+.vl-type-voir   { color: #1E3956; } /* marine */
+.vl-type-faire  { color: #2F7370; } /* teal */
+.vl-type-sortir { color: #8A4F9E; } /* prune */
+
+/* ---------- 9. Titres de section, "Voir tout", quartiers a deplier ---------- */
+
+.vl-bloc-entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 14px;
+}
+
+.vl-bloc-entete h2 {
+    margin: 0;
+}
+
+.vl-total {
+    font-size: 0.7em;
+    color: rgba(30, 57, 86, .55);
+}
+
+.vl-voir-tout {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--couleur-marine);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background .2s;
+}
+
+.vl-voir-tout:hover {
+    background: var(--couleur-terracotta);
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.vl-plus-quartiers {
+    margin-top: 10px;
+}
+
+.vl-plus-quartiers summary {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px dashed rgba(30, 57, 86, .45);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none; /* cache le petit triangle par defaut */
+}
+
+.vl-plus-quartiers summary::-webkit-details-marker {
+    display: none;
+}
+
+.vl-plus-quartiers[open] summary {
+    margin-bottom: 10px;
+}
+
+/* ---------- 10. Pagination de la liste des villes ---------- */
+
+.vl-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 36px;
+}
+
+.vl-page {
+    min-width: 42px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .7);
+    background: rgba(255, 255, 255, .45);
+    color: var(--couleur-marine);
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+}
+
+.vl-page:hover {
+    background: rgba(255, 255, 255, .8);
+    text-decoration: none;
+}
+
+.vl-page-active {
+    background: var(--couleur-marine);
+    border-color: var(--couleur-marine);
+    color: #FFFFFF;
+}
+
+/* ---------- 11. Grand ecran ---------- */
 
 @media (min-width: 1024px) {
     .vl-contenu {
