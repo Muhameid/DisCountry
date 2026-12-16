@@ -1,0 +1,1 @@
+2026-12-16 : conception du journal de moderation en lecture seule, avec controle du role administrateur, filtre par date et requetes SQL preparees.

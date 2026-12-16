@@ -1,0 +1,90 @@
+
+/* ============================================================
+   JOURNAL DE MODERATION
+   ============================================================ */
+
+.journal-introduction {
+    margin-bottom: 1.5rem;
+}
+
+.journal-filtres {
+    padding: 1.2rem;
+    margin-bottom: 1.5rem;
+    background-color: var(--couleur-blanc);
+    border-radius: var(--rayon-coins);
+}
+
+.journal-filtres form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.journal-filtres label {
+    font-weight: 700;
+}
+
+.journal-filtres input[type="date"] {
+    padding: 0.6rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.journal-reinitialiser {
+    font-weight: 600;
+}
+
+.journal-erreur {
+    margin-top: 0.8rem;
+    color: #b42318;
+}
+
+.journal-resultat {
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.journal-table-conteneur {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.journal-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.journal-table th,
+.journal-table td {
+    padding: 0.8rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+.journal-table th {
+    white-space: nowrap;
+}
+
+.journal-vide {
+    padding: 1.2rem;
+    background-color: var(--couleur-blanc);
+    border-radius: var(--rayon-coins);
+}
+
+@media (max-width: 600px) {
+    .journal-filtres form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .journal-filtres input[type="date"] {
+        width: 100%;
+    }
+
+    .journal-filtres button {
+        width: 100%;
+    }
+}

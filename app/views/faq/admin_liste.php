@@ -1,6 +1,12 @@
 <?php /* Liste de la FAQ dans le backoffice. Reçoit : $questions (FaqController::adminListe). */ ?>
 <h1>FAQ — Backoffice</h1>
 
+<p>
+    <a href="?route=admin/journal">
+        Consulter le journal de modération
+    </a>
+</p>
+
 <p><a href="?route=admin/faq/ajouter" class="bouton">+ Ajouter une question</a></p>
 
 <?php if (empty($questions)): ?>

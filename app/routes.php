@@ -31,6 +31,7 @@ $routes = [
 
     // --- Backoffice (chaque méthode commence par $this->exigerRole(...)) ------
     'admin/faq'           => ['FaqController', 'adminListe'],
+    'admin/journal'       => ['JournalController', 'adminListe'],
     'admin/faq/ajouter'   => ['FaqController', 'adminAjouter'],
     'admin/faq/modifier'  => ['FaqController', 'adminModifier'],   // + &id=…
     'admin/faq/supprimer' => ['FaqController', 'adminSupprimer'],  // formulaire POST uniquement
