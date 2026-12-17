@@ -1,4 +1,3 @@
-
 <?php
 /**
  * MODELE de la fiche individuelle d'un lieu.
@@ -8,6 +7,106 @@
  */
 class LieuModel
 {
+    /**
+     * Recupere les lieux visibles d'un type, tries par note.
+     */
+    public function listerParType(string $type): array
+    {
+        $requete = db()->prepare(
+            'SELECT
+                l.id_lieu,
+                l.nom,
+                l.statut,
+                t.libelle AS type,
+                COALESCE(photos.nombre_photos, 0) AS nombre_photos,
+                photo.chemin,
+                COALESCE(avis.nombre_avis, 0) AS nombre_avis,
+                avis.moyenne
+             FROM lieu l
+             INNER JOIN lieu_type lt
+                ON lt.id_lieu = l.id_lieu
+             INNER JOIN type_lieu t
+                ON t.id_type = lt.id_type
+             LEFT JOIN (
+                SELECT id_lieu, COUNT(*) AS nombre_photos
+                FROM photo_lieu
+                WHERE visible = TRUE
+                GROUP BY id_lieu
+             ) photos
+                ON photos.id_lieu = l.id_lieu
+             LEFT JOIN (
+                SELECT
+                    id_lieu,
+                    COUNT(*) AS nombre_avis,
+                    AVG(note) AS moyenne
+                FROM evalue
+                WHERE visible = TRUE
+                GROUP BY id_lieu
+             ) avis
+                ON avis.id_lieu = l.id_lieu
+             LEFT JOIN photo_lieu photo
+                ON photo.id_photo = (
+                    SELECT p.id_photo
+                    FROM photo_lieu p
+                    WHERE p.id_lieu = l.id_lieu
+                      AND p.visible = TRUE
+                    ORDER BY p.ordre, p.id_photo
+                    LIMIT 1
+                )
+             WHERE t.libelle = :type
+               AND l.decision = \'valide\'
+               AND l.actif = TRUE
+             ORDER BY
+                avis.moyenne IS NULL,
+                avis.moyenne DESC,
+                avis.nombre_avis DESC,
+                l.nom ASC'
+        );
+
+        $requete->execute(['type' => $type]);
+
+        return $requete->fetchAll();
+    }
+
+    /**
+     * Recherche les lieux visibles par nom ou par ville.
+     */
+    public function rechercher(string $motCle): array
+    {
+        $motCle = trim($motCle);
+
+        if ($motCle === '') {
+            return [];
+        }
+
+        $requete = db()->prepare(
+            'SELECT
+                l.id_lieu,
+                l.nom,
+                l.statut,
+                v.nom AS ville
+             FROM lieu l
+             INNER JOIN ville v
+                ON v.id_ville = l.id_ville
+             WHERE (
+                l.nom LIKE :recherche_nom
+                OR v.nom LIKE :recherche_ville
+             )
+               AND l.decision = \'valide\'
+               AND l.actif = TRUE
+             ORDER BY l.nom ASC'
+        );
+
+        $recherche = '%' . $motCle . '%';
+
+        $requete->execute([
+            'recherche_nom' => $recherche,
+            'recherche_ville' => $recherche,
+        ]);
+
+        return $requete->fetchAll();
+    }
+
     /**
      * Recupere un lieu publiable, ou null s'il n'existe pas.
      *

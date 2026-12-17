@@ -16,6 +16,7 @@
 $routes = [
     // --- Pages publiques -----------------------------------------------------
     'accueil'           => ['AccueilController', 'index'],   // Maëlle
+    'recherche'         => ['RechercheController', 'index'],        // Maëlle    
     'villes'            => ['VilleController', 'index'],     // Timothy
     'ville'             => ['VilleController', 'voir'],      // Timothy - page d'une ville
     'lieux'             => ['LieuController', 'index'],      // Olivier

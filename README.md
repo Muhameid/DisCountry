@@ -20,6 +20,8 @@ Composer), MySQL via PDO. Architecture MVC.
    il **efface** les tables existantes et leurs données à chaque import.
 5. **Vérifier `app/config.php`** : par défaut, utilisateur `root` sans mot de passe
    (réglage de XAMPP). Ne le commit jamais avec un vrai mot de passe dedans.
+   Pour utiliser une base locale distincte sans toucher à `discountry`, définissez
+   la variable d'environnement `DISCOUNTRY_BDD_NOM` avec son nom.
 6. **Ouvrir le site** : http://localhost/discountry/ (redirige vers `public/`).
 
 ## Pour coder
