@@ -1,0 +1,91 @@
+/* =========================================================================
+   Espace de moderation des propositions
+   ========================================================================= */
+
+.moderation-vide {
+    background-color: var(--couleur-blanc);
+    padding: 1.5rem;
+    border-radius: var(--rayon-coins);
+}
+
+/* Carte individuelle d'une proposition */
+.moderation-carte {
+    background-color: var(--couleur-blanc);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-radius: var(--rayon-coins);
+    box-shadow: 0 2px 8px rgba(30, 57, 86, 0.08);
+}
+
+.moderation-entete {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.moderation-entete h2 {
+    margin-top: 0;
+}
+
+/* Photos proposées */
+.moderation-photos {
+    margin-top: 1.5rem;
+}
+
+.moderation-photos-grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+}
+
+.moderation-photos-grille img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: var(--rayon-coins);
+}
+
+/* Formulaires d'action */
+.moderation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--couleur-creme);
+}
+
+.moderation-actions form {
+    flex: 1 1 220px;
+}
+
+.moderation-actions select {
+    width: 100%;
+    padding: 0.6rem;
+    font-family: var(--police-texte);
+    font-size: 1rem;
+    border: 1px solid var(--couleur-marine);
+    border-radius: var(--rayon-coins);
+    background-color: var(--couleur-blanc);
+}
+
+@media (max-width: 600px) {
+    .moderation-carte {
+        padding: 1rem;
+    }
+
+    .moderation-actions {
+        flex-direction: column;
+    }
+
+    .moderation-actions form {
+        width: 100%;
+    }
+
+    .moderation-actions button {
+        width: 100%;
+    }
+}

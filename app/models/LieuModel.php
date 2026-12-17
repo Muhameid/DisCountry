@@ -173,41 +173,58 @@ class LieuModel
         $requete->execute(['chemin' => $chemin, 'id_lieu' => $idLieu, 'id_utilisateur' => $idUtilisateur]);
     }
 
-    // Les pépites qui attendent un modérateur, les plus anciennes d'abord
-    public function listerEnAttente(): array
+    /**
+     * Onglet "Propositions" de la page profil : les lieux proposés par un membre,
+     * quelle que soit la décision (en_attente/valide/refuse).
+     *
+     * NOTE : la table `lieu` n'a pas de colonne "date de proposition" — seulement
+     * date_decision (NULL tant qu'en attente). Pas de date affichable pour une
+     * proposition encore en attente avec le schéma actuel.
+     */
+    public function listerProposees(int $idProposeur): array
     {
-        return db()->query(
-            "SELECT l.id_lieu, l.nom, l.adresse, l.description, l.conseil, l.prix, l.horaires,
-                    v.nom AS ville, u.pseudo AS pseudo_proposeur
+        $requete = db()->prepare(
+            'SELECT
+                l.id_lieu,
+                l.nom,
+                l.decision,
+                l.motif,
+                l.date_decision,
+                v.nom AS ville,
+                (
+                    SELECT p.chemin
+                    FROM photo_lieu p
+                    WHERE p.id_lieu = l.id_lieu AND p.visible = TRUE
+                    ORDER BY p.ordre
+                    LIMIT 1
+                ) AS photo
              FROM lieu l
              INNER JOIN ville v ON v.id_ville = l.id_ville
-             LEFT JOIN utilisateur u ON u.id_utilisateur = l.id_proposeur
-             WHERE l.decision = 'en_attente'
-             ORDER BY l.id_lieu"
-        )->fetchAll();
+             WHERE l.id_proposeur = :id_proposeur
+             ORDER BY COALESCE(l.date_decision, \'9999-12-31\') DESC'
+        );
+        $requete->execute(['id_proposeur' => $idProposeur]);
+
+        return $requete->fetchAll();
     }
 
-    // Valide une pépite en attente. Renvoie false si elle n'était plus en attente.
-    public function valider(int $idLieu, int $idModerateur): bool
+    /**
+     * Nombre de pépites VALIDÉES proposées par ce membre (statut = pépite ET décision
+     * d'un modérateur = validée) : la base du calcul du badge de contribution (voir
+     * calculerBadge() dans outils.php). Une proposition en attente, refusée, ou un lieu
+     * célèbre ajouté par l'équipe, ne compte jamais.
+     */
+    public function compterPepitesValidees(int $idUtilisateur): int
     {
         $requete = db()->prepare(
-            "UPDATE lieu SET decision = 'valide', id_moderateur = :id_moderateur, date_decision = NOW()
-             WHERE id_lieu = :id_lieu AND decision = 'en_attente'"
+            "SELECT COUNT(*) AS nombre
+               FROM lieu
+              WHERE id_proposeur = :id_proposeur
+                AND statut = 'pepite'
+                AND decision = 'valide'"
         );
-        $requete->execute(['id_moderateur' => $idModerateur, 'id_lieu' => $idLieu]);
+        $requete->execute(['id_proposeur' => $idUtilisateur]);
 
-        return $requete->rowCount() === 1; // 1 ligne modifiée = c'est bon
-    }
-
-    // Refuse une pépite en attente, avec le motif. Renvoie false si elle n'était plus en attente.
-    public function refuser(int $idLieu, string $motif, int $idModerateur): bool
-    {
-        $requete = db()->prepare(
-            "UPDATE lieu SET decision = 'refuse', motif = :motif, id_moderateur = :id_moderateur, date_decision = NOW()
-             WHERE id_lieu = :id_lieu AND decision = 'en_attente'"
-        );
-        $requete->execute(['motif' => $motif, 'id_moderateur' => $idModerateur, 'id_lieu' => $idLieu]);
-
-        return $requete->rowCount() === 1;
+        return (int) $requete->fetch()['nombre'];
     }
 }

@@ -1,0 +1,373 @@
+* ==========================================================================
+   Page Contact : thème verre, comme les pages Connexion, Inscription et Villes.
+   - fond beige, en-tête et pied en verre : body.theme-verre (style.css, section 13),
+     activé par theme: 'verre' dans ContactController ;
+   - un panneau de verre beige (recette de .cx-verre dans compte.css), lueurs floues
+     corail / teal, polices Rubik et IBM Plex Sans ;
+   - dedans, deux colonnes : à gauche les informations de contact (panneau marine,
+     phrase d'introduction en bas comme la légende d'une photo), à droite le formulaire.
+   Sur petit écran, les deux parties s'empilent (informations d'abord).
+   ========================================================================== */
+
+/* ---------- 1. Bloc racine : polices et lueurs décoratives ---------- */
+
+.page-contact {
+    --titre: 'Rubik', Arial, sans-serif;
+    --texte: 'IBM Plex Sans', Arial, sans-serif;
+
+    position: relative;
+    isolation: isolate;
+    max-width: 1040px;
+    margin-inline: auto;
+    padding: 24px 16px 32px;
+    font-family: var(--texte);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Deux grosses taches de couleur très floues, derrière le contenu */
+.page-contact::before,
+.page-contact::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+}
+
+.page-contact::before {
+    width: 600px;
+    height: 600px;
+    left: -10%;
+    top: 40%;
+    background: rgba(225, 118, 100, 0.38); /* corail */
+}
+
+.page-contact::after {
+    width: 640px;
+    height: 640px;
+    right: -8%;
+    top: -10%;
+    background: rgba(47, 115, 112, 0.36); /* teal */
+}
+
+.page-contact h1,
+.page-contact h2 {
+    font-family: var(--titre);
+    font-weight: 500;
+}
+
+/* ---------- 2. Le verre (repris de .cx-verre dans compte.css) ---------- */
+
+.carte-contact {
+    display: grid;
+    gap: 10px;
+    max-width: 980px;
+    margin-inline: auto;
+    padding: 10px;
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(244, 230, 216, 0.5), rgba(234, 219, 203, 0.26));
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: blur(30px) saturate(1.6);
+    backdrop-filter: blur(30px) saturate(1.6);
+    box-shadow: 0 40px 90px -40px rgba(30, 57, 86, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.75),
+                inset 0 -1px 0 rgba(180, 150, 120, 0.18);
+}
+
+/* Navigateur sans le flou (rare) : fond beige plein, toujours lisible */
+@supports not (backdrop-filter: blur(1px)) {
+    .carte-contact {
+        background-color: #F1E4D7;
+    }
+}
+
+/* ---------- 3. Colonne des informations : panneau marine ---------- */
+
+.infos-contact {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    min-width: 0;
+    padding: 24px;
+    border-radius: 20px;
+    color: var(--couleur-blanc);
+    background-color: var(--couleur-marine);
+}
+
+.infos-contact .entete-page {
+    margin: 0;
+}
+
+.infos-contact .entete-page h1 {
+    font-size: clamp(2rem, 5vw, 2.5rem);
+    color: var(--couleur-blanc);
+}
+
+.infos-contact .surtitre {
+    color: var(--couleur-corail);
+}
+
+.infos-bas {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.infos-contact .chapo {
+    max-width: 34ch;
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--couleur-blanc);
+}
+
+/* Raccourcis « Avant de nous écrire » */
+.raccourcis-contact h2 {
+    margin: 0 0 0.75rem;
+    font-family: var(--texte);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--couleur-corail);
+}
+
+.raccourcis-liste {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.raccourci-contact {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+        "titre fleche"
+        "phrase fleche";
+    align-items: center;
+    column-gap: 1rem;
+    min-height: 48px;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 14px;
+    color: var(--couleur-blanc);
+    text-decoration: none;
+}
+
+.raccourci-contact strong {
+    grid-area: titre;
+    font-weight: 600;
+}
+
+.raccourci-phrase {
+    grid-area: phrase;
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    opacity: 0.9;
+}
+
+.raccourci-fleche {
+    grid-area: fleche;
+    font-size: 1.25rem;
+}
+
+/* Texte toujours blanc, même pour un lien déjà visité (sinon le style par défaut
+   des liens, plus prioritaire qu'une simple classe, le rend sombre sur le marine) */
+.infos-contact a.raccourci-contact,
+.infos-contact a.raccourci-contact:visited,
+.infos-contact a.raccourci-contact:hover,
+.infos-contact a.raccourci-contact:focus-visible {
+    color: var(--couleur-blanc);
+}
+
+.infos-contact .raccourci-contact strong,
+.infos-contact .raccourci-phrase,
+.infos-contact .raccourci-fleche {
+    color: inherit;
+}
+
+.raccourci-contact:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.raccourci-contact:hover strong {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+}
+
+/* Sur le fond marine, le contour du clavier est blanc (le vert canard s'y voit mal) */
+.infos-contact a:focus-visible {
+    outline-color: var(--couleur-blanc);
+}
+
+/* ---------- 4. Colonne du formulaire, posée directement sur le verre ---------- */
+
+.panneau-contact {
+    min-width: 0;
+    padding: 20px 12px 12px;
+}
+
+.panneau-contact h2 {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--couleur-marine);
+}
+
+.confirmation {
+    margin: 0 0 1rem;
+    padding: 12px 16px;
+    border-left: 4px solid var(--couleur-teal);
+    font-weight: 600;
+}
+
+.retour-accueil {
+    margin: 0;
+}
+
+.champs-contact {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.champ {
+    display: block; /* annule le flex et le gap de style.css */
+    margin-bottom: 0.9rem;
+}
+
+.champ label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.requis {
+    color: var(--couleur-terracotta);
+}
+
+.champ input,
+.champ select,
+.champ textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 14px;
+    border: 1px solid rgba(30, 57, 86, 0.2);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.7);
+    font-family: var(--texte);
+    font-size: 1rem; /* 1rem minimum : sinon les iPhone zooment sur la page */
+    color: var(--couleur-marine);
+}
+
+.champ textarea {
+    resize: vertical;
+}
+
+.champ [aria-invalid="true"] {
+    padding: 10px 13px; /* la bordure passe de 1px à 2px, le champ garde la même taille */
+    border: 2px solid var(--couleur-terracotta);
+}
+
+.champ-motif {
+    margin-bottom: 0.4rem;
+}
+
+.aide-champ {
+    margin: 0 0 0.9rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.erreur-champ {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    color: var(--couleur-terracotta);
+}
+
+.ligne-champs {
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+.bouton-envoyer {
+    display: block;
+    width: 100%;
+    padding: 13px 24px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--couleur-terracotta);
+    color: var(--couleur-blanc);
+    font-family: var(--texte);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.bouton-envoyer:hover {
+    background: #9C3D2D;
+}
+
+/* Message affiché au clic tant que l'envoi n'est pas codé */
+.envoi-indispo {
+    margin: 0.75rem 0 0;
+    padding: 10px 14px;
+    background: rgba(183, 74, 56, 0.1);
+    border: 1px solid rgba(183, 74, 56, 0.35);
+    border-radius: 12px;
+    font-size: 0.95rem;
+}
+
+.note-donnees {
+    margin: 0.9rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+/* ---------- 600px et plus ---------- */
+@media (min-width: 600px) {
+    .page-contact {
+        padding: 24px 24px 32px;
+    }
+
+    .raccourcis-liste {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ligne-champs {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 1rem;
+    }
+
+    .panneau-contact {
+        padding: 24px 20px 16px;
+    }
+}
+
+/* ---------- 900px et plus : informations à gauche, formulaire à droite ---------- */
+@media (min-width: 900px) {
+    .carte-contact {
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+        gap: 16px;
+    }
+
+    .infos-contact {
+        padding: 28px;
+    }
+
+    .panneau-contact {
+        padding: 20px 24px 12px;
+    }
+
+    /* Dans la colonne étroite, les raccourcis s'empilent */
+    .raccourcis-liste {
+        grid-template-columns: 1fr;
+    }
+}
