@@ -20,7 +20,8 @@ $routes = [
     'ville'             => ['VilleController', 'voir'],      // Timothy - page d'une ville
     'lieux'             => ['LieuController', 'index'],      // Olivier
     'lieu'              => ['LieuController', 'voir'],       // Olivier - fiche individuelle
-    'lieu/signaler' => ['SignalementController', 'signaler'],
+    'lieu/avis'         => ['AvisController', 'ajouter'],    // Olivier - ajout d'un avis
+    'lieu/signaler'     => ['SignalementController', 'signaler'],
     'faq'               => ['FaqController', 'index'],
     'contact'           => ['ContactController', 'index'],   // Patricia
     'cgu'               => ['PageController', 'cgu'],        // Patricia
@@ -56,8 +57,8 @@ $routes = [
 $depuisCetOrdinateur = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
 
 if (MODE_DEV && $depuisCetOrdinateur) {
-    $routes['dev/connexion-admin'] = ['DevController', 'connexionAdmin'];
-    $routes['dev/deconnexion']     = ['DevController', 'deconnexion'];
+    $routes['dev/connexion-admin']  = ['DevController', 'connexionAdmin'];
+    $routes['dev/deconnexion']      = ['DevController', 'deconnexion'];
 }
 
 return $routes;
