@@ -2,9 +2,6 @@
 // Page « Proposer une pépite » : ?route=proposer
 class PropositionController extends Controller
 {
-    // Motifs de refus que le modérateur peut choisir
-    public const MOTIFS_REFUS = ['Doublon', 'Lieu inexistant', 'Publicité', 'Hors règle', 'Photos inadaptées'];
-
     public function ajouter(): void
     {
         // Il faut être connecté pour proposer une pépite
@@ -50,73 +47,15 @@ class PropositionController extends Controller
             $this->rediriger('proposer', 'Merci ! Votre pépite sera vérifiée par un modérateur.');
         }
 
+        // Le formulaire propose TOUTES les villes publiées (pas une page) :
+        // listerPubliees() est paginée pour la page "Les villes" (Timothy), donc
+        // on lui demande explicitement la totalité plutôt que sa page par défaut.
+        $villeModele = new VilleModel();
+
         $this->afficher('proposition/formulaire', [
             'request' => $request,
-            'villes'  => (new VilleModel())->listerPubliees(),
+            'villes'  => $villeModele->listerPubliees($villeModele->compterPubliees(), 0),
             'types'   => (new TypeLieuModel())->lister(),
         ], titre: 'Proposer une pépite', css: 'proposer');
-    }
-
-    // Espace modérateur : les pépites qui attendent une décision (?route=moderation/propositions)
-    public function moderationListe(): void
-    {
-        $this->exigerRole('moderateur', 'admin');
-
-        $modele = new LieuModel();
-        $pepites = $modele->listerEnAttente();
-
-        // Pour chaque pépite, on ajoute ses types et ses photos (méthodes d'Olivier)
-        foreach ($pepites as $i => $pepite) {
-            $pepites[$i]['types'] = $modele->listerTypes($pepite['id_lieu']);
-            $pepites[$i]['photos'] = $modele->listerPhotos($pepite['id_lieu']);
-        }
-
-        $this->afficher('proposition/moderation', [
-            'pepites' => $pepites,
-            'motifs'  => self::MOTIFS_REFUS,
-        ], titre: 'Pépites à valider', css: 'proposer');
-    }
-
-    // Bouton « Valider »
-    public function valider(): void
-    {
-        $this->exigerRole('moderateur', 'admin');
-        $this->exigerPost(); // formulaire POST avec jeton CSRF
-
-        $idLieu = (int) ($_POST['id'] ?? 0);
-        $idModerateur = utilisateurConnecte()['id_utilisateur'];
-
-        // valider() renvoie false si la pépite n'est plus en attente (déjà traitée)
-        if ((new LieuModel())->valider($idLieu, $idModerateur)) {
-            (new JournalModel())->ajouter('valider_lieu', null, $idModerateur, $idLieu);
-            $this->rediriger('moderation/propositions', 'Pépite validée : elle est visible sur le site.');
-        }
-
-        ajouterMessage('erreur', 'Cette pépite a déjà été traitée.');
-        $this->rediriger('moderation/propositions');
-    }
-
-    // Bouton « Refuser », avec un motif obligatoire
-    public function refuser(): void
-    {
-        $this->exigerRole('moderateur', 'admin');
-        $this->exigerPost();
-
-        $idLieu = (int) ($_POST['id'] ?? 0);
-        $motif = $_POST['motif'] ?? '';
-        $idModerateur = utilisateurConnecte()['id_utilisateur'];
-
-        if (!in_array($motif, self::MOTIFS_REFUS)) {
-            ajouterMessage('erreur', 'Choisissez un motif de refus.');
-            $this->rediriger('moderation/propositions');
-        }
-
-        if ((new LieuModel())->refuser($idLieu, $motif, $idModerateur)) {
-            (new JournalModel())->ajouter('refuser_lieu', $motif, $idModerateur, $idLieu);
-            $this->rediriger('moderation/propositions', 'Pépite refusée.');
-        }
-
-        ajouterMessage('erreur', 'Cette pépite a déjà été traitée.');
-        $this->rediriger('moderation/propositions');
     }
 }
