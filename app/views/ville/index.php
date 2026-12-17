@@ -4,7 +4,9 @@
  * Style "verre" repris de la page de connexion (theme: 'verre' dans le controleur).
  *
  * Variable transmise par VilleController::index() :
- * @var array $villes  chaque ville a une cle 'photos' (liste des chemins)
+ * @var array $villes       les villes de cette page ; chacune a une cle 'photos'
+ * @var int   $page         numero de la page affichee (1, 2, ...)
+ * @var int   $nombrePages  nombre total de pages (16 villes par page)
  */
 ?>
 <div class="page-villes">
@@ -69,6 +71,29 @@
             <?php endforeach; ?>
 
         </div>
+
+        <?php if ($nombrePages > 1): ?>
+            <!-- Pagination : precedente, numeros de page, suivante -->
+            <nav class="vl-pagination" aria-label="Pages des villes">
+
+                <?php if ($page > 1): ?>
+                    <a class="vl-page" href="?route=villes&page=<?= $page - 1 ?>">&larr; Précédente</a>
+                <?php endif; ?>
+
+                <?php for ($numero = 1; $numero <= $nombrePages; $numero++): ?>
+                    <?php if ($numero === $page): ?>
+                        <span class="vl-page vl-page-active" aria-current="page"><?= $numero ?></span>
+                    <?php else: ?>
+                        <a class="vl-page" href="?route=villes&page=<?= $numero ?>"><?= $numero ?></a>
+                    <?php endif; ?>
+                <?php endfor; ?>
+
+                <?php if ($page < $nombrePages): ?>
+                    <a class="vl-page" href="?route=villes&page=<?= $page + 1 ?>">Suivante &rarr;</a>
+                <?php endif; ?>
+
+            </nav>
+        <?php endif; ?>
 
     <?php endif; ?>
 
