@@ -108,10 +108,14 @@ class ProfilController extends Controller
         $this->rendreProfil(new ModifierInfosRequest(), $request, 'mot-de-passe');
     }
 
-    /** Bouton "Retirer" sur une minicarte de l'onglet Favoris. Pas de formulaire à valider. */
+    /**
+     * Bouton "Retirer" sur une minicarte de l'onglet Favoris. Pas de formulaire à valider.
+     * Réservé membre/commerçant : un admin/modérateur n'a pas de favoris (voir
+     * rendreProfil(), qui masque aussi l'onglet entier du menu pour ces 2 rôles).
+     */
     public function retirerFavori(): void
     {
-        $this->exigerRole('membre', 'commercant', 'moderateur', 'admin');
+        $this->exigerRole('membre', 'commercant');
         $this->exigerPost();
 
         $idLieu = (int) ($_POST['id_lieu'] ?? 0);
@@ -132,18 +136,27 @@ class ProfilController extends Controller
     ): void {
         $idUtilisateur = (int) utilisateurConnecte()['id_utilisateur'];
         $profil = (new UtilisateurModel())->trouverProfil($idUtilisateur);
+        $profil['badge'] = calculerBadge((new LieuModel())->compterPepitesValidees($idUtilisateur));
+
+        // Favoris/Propositions/Avis/Revendications/Signalements n'ont de sens que pour
+        // un membre ou un commerçant : un admin/modérateur n'a rien à y voir. On ne se
+        // contente pas de les laisser vides, on ne va même pas interroger ces tables, et
+        // la vue masque entièrement ces onglets du menu pour ces 2 rôles.
+        $estMembreOuCommercant = in_array($profil['code_role'], ['membre', 'commercant'], true);
+        $estCommercant = $profil['code_role'] === 'commercant';
 
         $this->afficher('compte/profil', [
             'profil' => $profil,
             'requestInfos' => $requestInfos,
             'requestMotDePasse' => $requestMotDePasse,
             'ongletActif' => $ongletActif,
-            'favoris' => (new FavoriModel())->listerDeUtilisateur($idUtilisateur),
-            'propositions' => (new LieuModel())->listerProposees($idUtilisateur),
-            'avis' => (new AvisModel())->listerDeUtilisateur($idUtilisateur),
-            'signalements' => (new SignalementModel())->listerDeUtilisateur($idUtilisateur),
+            'estMembreOuCommercant' => $estMembreOuCommercant,
+            'favoris' => $estMembreOuCommercant ? (new FavoriModel())->listerDeUtilisateur($idUtilisateur) : [],
+            'propositions' => $estMembreOuCommercant ? (new LieuModel())->listerProposees($idUtilisateur) : [],
+            'avis' => $estMembreOuCommercant ? (new AvisModel())->listerDeUtilisateur($idUtilisateur) : [],
+            'signalements' => $estMembreOuCommercant ? (new SignalementModel())->listerDeUtilisateur($idUtilisateur) : [],
             // Onglet réservé aux commerçants : pas la peine d'interroger la table sinon.
-            'revendications' => $profil['code_role'] === 'commercant'
+            'revendications' => $estCommercant
                 ? (new RevendiqueModel())->listerDuCommercant($idUtilisateur)
                 : [],
         ], titre: 'Mon profil', css: 'profil', theme: 'verre');

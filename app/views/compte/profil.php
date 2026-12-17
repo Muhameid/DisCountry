@@ -10,16 +10,18 @@
  * afficher par défaut (utile SANS JavaScript, et après une erreur de validation :
  * la page revient directement sur le bon onglet, pas sur "Infos" par défaut).
  *
- * @var array                       $profil             pseudo, nom, prenom, email, avatar,
- *                                                       date_inscription, code_role, libelle_role
+ * @var array                       $profil                 pseudo, nom, prenom, email, avatar,
+ *                                                           date_inscription, code_role, libelle_role, badge
  * @var ModifierInfosRequest        $requestInfos
  * @var ModifierMotDePasseRequest   $requestMotDePasse
  * @var string                      $ongletActif
+ * @var bool                        $estMembreOuCommercant  false pour admin/modérateur : masque les onglets
+ *                                                           Favoris/Propositions/Avis/Signalements
  * @var array                       $favoris
  * @var array                       $propositions
  * @var array                       $avis
  * @var array                       $signalements
- * @var array                       $revendications     vide si pas commerçant
+ * @var array                       $revendications         vide si pas commerçant
  */
 
 $estCommercant = $profil['code_role'] === 'commercant';
@@ -54,6 +56,7 @@ $etoiles = static fn (float $moyenne): string => str_repeat('★', (int) round($
                     <span class="pr-libelle">Mot de passe</span>
                 </button>
 
+                <?php if ($estMembreOuCommercant): ?>
                 <div class="pr-separateur"></div>
 
                 <button type="button" class="pr-item" data-onglet="favoris">
@@ -71,6 +74,7 @@ $etoiles = static fn (float $moyenne): string => str_repeat('★', (int) round($
                     <span class="pr-libelle">Avis</span>
                     <?php if (count($avis) > 0): ?><span class="pr-pastille"><?= count($avis) ?></span><?php endif; ?>
                 </button>
+                <?php endif; ?>
 
                 <?php if ($estCommercant): ?>
                     <div class="pr-separateur"></div>
@@ -81,6 +85,7 @@ $etoiles = static fn (float $moyenne): string => str_repeat('★', (int) round($
                     </button>
                 <?php endif; ?>
 
+                <?php if ($estMembreOuCommercant): ?>
                 <div class="pr-separateur"></div>
 
                 <button type="button" class="pr-item" data-onglet="signalements">
@@ -88,6 +93,7 @@ $etoiles = static fn (float $moyenne): string => str_repeat('★', (int) round($
                     <span class="pr-libelle">Signalements</span>
                     <?php if (count($signalements) > 0): ?><span class="pr-pastille"><?= count($signalements) ?></span><?php endif; ?>
                 </button>
+                <?php endif; ?>
             </nav>
 
             <div class="pr-panneaux">
@@ -97,20 +103,6 @@ $etoiles = static fn (float $moyenne): string => str_repeat('★', (int) round($
                     <div class="pr-section-entete">
                         <h2>Mes informations</h2>
                         <button type="button" class="pr-bouton-fantome" data-cible="infos">Modifier</button>
-                    </div>
-
-                    <div class="pr-entete-profil">
-                        <?php if ($profil['avatar'] !== null): ?>
-                            <img class="pr-avatar" src="<?= e($profil['avatar']) ?>" alt="">
-                        <?php else: ?>
-                            <span class="pr-avatar pr-avatar-vide" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($profil['pseudo'], 0, 1))) ?></span>
-                        <?php endif; ?>
-                        <div>
-                            <div class="pr-nom-complet">
-                                <?= e($profil['prenom'] . ' ' . $profil['nom']) ?><span class="pr-role-badge"><?= e($profil['libelle_role']) ?></span>
-                            </div>
-                            <div class="pr-membre-depuis">Membre depuis le <?= e((new DateTimeImmutable($profil['date_inscription']))->format('d/m/Y')) ?></div>
-                        </div>
                     </div>
 
                     <!-- Lecture seule : masqué dès que l'édition est ouverte (JS, ou par défaut si erreur). -->
@@ -130,6 +122,31 @@ $etoiles = static fn (float $moyenne): string => str_repeat('★', (int) round($
                         <p class="pr-champ-lecture">
                             <span class="pr-label">E-mail</span>
                             <span class="pr-valeur"><?= e($profil['email']) ?></span>
+                        </p>
+                        <!-- Rôle/Date d'inscription/Badge : en lecture seule UNIQUEMENT, jamais dans
+                             le formulaire d'édition ci-dessous — pas modifiables par l'utilisateur. -->
+                        <p class="pr-champ-lecture">
+                            <span class="pr-label">Rôle</span>
+                            <span class="pr-valeur"><?= e($profil['libelle_role']) ?></span>
+                        </p>
+                        <p class="pr-champ-lecture">
+                            <span class="pr-label">Date d'inscription</span>
+                            <span class="pr-valeur"><?= e((new DateTimeImmutable($profil['date_inscription']))->format('d/m/Y')) ?></span>
+                        </p>
+                        <p class="pr-champ-lecture">
+                            <span class="pr-label">Badge</span>
+                            <?php if (in_array($profil['code_role'], ['membre', 'commercant'], true)): ?>
+                                <span class="pr-valeur pr-valeur-badge">
+                                    <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+                                        <circle cx="24" cy="24" r="22" class="medaille-cercle medaille-<?= e($profil['badge']['niveau']) ?>" stroke="var(--couleur-creme)" stroke-width="3"/>
+                                        <path d="M24 15l3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1z" fill="#FFFFFF"/>
+                                    </svg>
+                                    <?= e(ucfirst($profil['badge']['niveau'])) ?>
+                                    <span class="pr-valeur-detail">· <?= $profil['badge']['nb'] ?> pépites validées</span>
+                                </span>
+                            <?php else: ?>
+                                <span class="pr-valeur pr-valeur-detail">Aucun badge pour l'instant</span>
+                            <?php endif; ?>
                         </p>
                     </div>
 
@@ -241,6 +258,7 @@ $etoiles = static fn (float $moyenne): string => str_repeat('★', (int) round($
                     </form>
                 </section>
 
+                <?php if ($estMembreOuCommercant): ?>
                 <!-- ============================ FAVORIS ============================ -->
                 <section class="pr-verre pr-panneau" data-onglet="favoris"<?php if ($ongletActif !== 'favoris'): ?> hidden<?php endif; ?>>
                     <div class="pr-section-entete"><h2>Mes favoris</h2></div>
@@ -360,6 +378,7 @@ $etoiles = static fn (float $moyenne): string => str_repeat('★', (int) round($
                         </div>
                     <?php endif; ?>
                 </section>
+                <?php endif; // estMembreOuCommercant (Favoris/Propositions/Avis) ?>
 
                 <!-- ======================= REVENDICATIONS ========================= -->
                 <?php if ($estCommercant): ?>
@@ -401,6 +420,7 @@ $etoiles = static fn (float $moyenne): string => str_repeat('★', (int) round($
                     </section>
                 <?php endif; ?>
 
+                <?php if ($estMembreOuCommercant): ?>
                 <!-- ========================= SIGNALEMENTS ========================= -->
                 <section class="pr-verre pr-panneau" data-onglet="signalements"<?php if ($ongletActif !== 'signalements'): ?> hidden<?php endif; ?>>
                     <div class="pr-section-entete"><h2>Mes signalements</h2></div>
@@ -429,6 +449,7 @@ $etoiles = static fn (float $moyenne): string => str_repeat('★', (int) round($
                         </div>
                     <?php endif; ?>
                 </section>
+                <?php endif; // estMembreOuCommercant (Signalements) ?>
 
             </div>
         </div>
