@@ -1,3 +1,27 @@
+/* ==========================================================================
+   Page Contact : l'aide sous la liste des motifs change avec le motif choisi
+   ========================================================================== */
+(function () {
+    var selectMotif = document.getElementById('motif');
+    var aideMotif = document.getElementById('aide-motif');
+
+    // Sur les autres pages, il n'y a pas de #motif : on ne fait rien.
+    if (!selectMotif || !aideMotif) {
+        return;
+    }
+
+    var texteParDefaut = 'Précise ta demande en quelques lignes.';
+
+    function afficherAide() {
+        var option = selectMotif.options[selectMotif.selectedIndex];
+        var aide = option ? option.getAttribute('data-aide') : null;
+        aideMotif.textContent = aide ? aide : texteParDefaut;
+    }
+
+    selectMotif.addEventListener('change', afficherAide);
+    afficherAide(); // une fois au chargement : un motif peut déjà être re-sélectionné
+})();
+
 const boutonMenu = document.querySelector('.bouton-menu');
 const menuPrincipal = document.querySelector('.menu-principal');
 
@@ -13,6 +37,47 @@ if (boutonMenu && menuPrincipal) {
         );
 
         menuPrincipal.classList.toggle('menu-ouvert');
+    });
+}
+
+// Menu déroulant du compte dans la nav (avatar + pseudo + chevron) : Mon profil,
+// Backoffice (si modérateur/admin), Déconnexion. Se ferme au clic sur le
+// déclencheur, au clic en dehors, et à la touche Échap.
+const navDeclencheur = document.getElementById('nav-declencheur');
+const navMenu = document.getElementById('nav-menu');
+
+if (navDeclencheur && navMenu) {
+    const fermerNavMenu = () => {
+        navMenu.hidden = true;
+        navDeclencheur.setAttribute('aria-expanded', 'false');
+    };
+
+    navDeclencheur.addEventListener('click', () => {
+        const dejaOuvert = navDeclencheur.getAttribute('aria-expanded') === 'true';
+
+        if (dejaOuvert) {
+            fermerNavMenu();
+        } else {
+            navMenu.hidden = false;
+            navDeclencheur.setAttribute('aria-expanded', 'true');
+        }
+    });
+
+    document.addEventListener('click', (evenement) => {
+        if (
+            !navMenu.hidden
+            && !navMenu.contains(evenement.target)
+            && !navDeclencheur.contains(evenement.target)
+        ) {
+            fermerNavMenu();
+        }
+    });
+
+    document.addEventListener('keydown', (evenement) => {
+        if (evenement.key === 'Escape' && !navMenu.hidden) {
+            fermerNavMenu();
+            navDeclencheur.focus();
+        }
     });
 }
 

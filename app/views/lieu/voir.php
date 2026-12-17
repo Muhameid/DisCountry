@@ -191,11 +191,18 @@
     </section>
 
     <section class="actions-futures">
-        <h2>Actions sur ce lieu</h2>
+        <h2>Donner votre avis</h2>
         <p>
-            Les emplacements des fonctionnalités suivantes sont prévus :
-            notation et commentaire, ajout aux favoris, signalement et revendication.
+            Vous avez visité cet établissement ?
+            Partagez votre expérience en laissant une note et un commentaire.
         </p>
+
+        <a
+            class="bouton-avis"
+            href="?route=lieu/avis&id=<?= e($lieu['id_lieu']) ?>"
+        >
+            Donner mon avis
+        </a>
     </section>
 
 </section>

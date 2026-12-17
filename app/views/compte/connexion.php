@@ -99,12 +99,19 @@
                             <?= e($request->erreur('identifiants')) ?>
                         </p>
                     <?php endif; ?>
+                    <?php if ($lienMotDePasseOublie): ?>
+                        <p class="cx-oublie">
+                            <a href="?route=mot-de-passe-oublie">Mot de passe oublié ?
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                            </a>
+                        </p>
+                    <?php endif; ?>
                 </div>
 
                 <button class="cx-bouton" type="submit"><span class="cx-roue" aria-hidden="true"></span><span class="cx-lib">Se connecter</span></button>
             </form>
 
-            <p class="cx-bas">Pas encore de compte ?<a href="?route=inscription">Créer un compte</a><?php if ($lienMotDePasseOublie): ?><a href="?route=mot-de-passe-oublie">Mot de passe oublié ?</a><?php endif; ?></p>
+            <p class="cx-bas">Pas encore de compte ?<a href="?route=inscription">Créer un compte</a></p>
         </div>
 
         <aside class="cx-carte" aria-hidden="true">

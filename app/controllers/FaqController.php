@@ -22,7 +22,9 @@ class FaqController extends Controller
     {
         $questions = (new FaqModel())->lister();
 
-        $this->afficher('faq/index', ['questions' => $questions], titre: 'FAQ');
+        // theme: 'verre' pour avoir le même pied de page clair que Contact (footer.php
+        // s'assombrit en marine plein par défaut, sans ce thème).
+        $this->afficher('faq/index', ['questions' => $questions], titre: 'FAQ', theme: 'verre');
     }
 
 
