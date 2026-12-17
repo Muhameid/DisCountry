@@ -23,6 +23,14 @@
     --couleur-blanc: #FFFFFF;
     --couleur-erreur: #B74A38;
 
+    /* Paliers du badge de contribution (pépites validées) : constantes réutilisées
+       par la nav (header.php) ET par Mon profil (profil.css) — jamais une couleur
+       réinventée au hasard, voir app/views/pages/cgu.php pour les seuils. */
+    --badge-bronze: #B5703F;
+    --badge-argent: #AEB6C0;
+    --badge-or: #E3B94A;
+    --badge-diamant: #2F7370;
+
     /* Polices, avec une police de secours si celle de Google Fonts ne charge pas */
     --police-titres: 'DM Serif Display', Georgia, serif;
     --police-texte: 'DM Sans', Arial, sans-serif;
@@ -141,11 +149,13 @@ a:hover {
     font-size: 14.5px;
 }
 
-.menu-principal a {
+.menu-principal a,
+.menu-principal .bouton-deconnexion {
     color: var(--couleur-marine);
 }
 
-.menu-principal a:hover {
+.menu-principal a:hover,
+.menu-principal .bouton-deconnexion:hover {
     text-decoration: underline;
     text-underline-offset: 6px;
 }
@@ -158,9 +168,161 @@ a:hover {
     text-underline-offset: 7px;
 }
 
-.menu-principal a:focus-visible {
+.menu-principal a:focus-visible,
+.menu-principal .bouton-deconnexion:focus-visible {
     outline: 2px solid var(--couleur-teal);
     outline-offset: 3px;
+}
+
+/* Un <button> dans un <form> (déconnexion) stylé pour ressembler aux liens du menu
+   (voir header.php : jamais un simple lien pour une action qui modifie quelque chose). */
+.bouton-deconnexion {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* -------------------------------------------------------------------------
+   3bis. Menu déroulant du compte (avatar + pseudo + chevron), dans la nav.
+   Déclencheur + menu : UN SEUL point d'entrée au lieu d'un lien Backoffice,
+   un pseudo et un bouton Déconnexion séparés côte à côte.
+   ------------------------------------------------------------------------- */
+.nav-compte {
+    position: relative;
+}
+
+.nav-declencheur {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, .45);
+    border: 1px solid rgba(255, 255, 255, .7);
+    border-radius: 30px;
+    padding: 5px 16px 5px 5px;
+    font: inherit;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--couleur-marine);
+    cursor: pointer;
+}
+
+.nav-chevron {
+    font-size: 10px;
+    opacity: .6;
+    margin-left: 2px;
+}
+
+.nav-avatar-wrap {
+    position: relative;
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+}
+
+.nav-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, .8);
+}
+
+.nav-avatar-vide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #AEBFD0, var(--couleur-marine));
+}
+
+.nav-silhouette {
+    width: 18px;
+    height: 18px;
+    fill: rgba(255, 255, 255, .92);
+}
+
+.nav-medaille-coin {
+    position: absolute;
+    bottom: -3px;
+    right: -4px;
+    width: 16px;
+    height: 16px;
+}
+
+/* Cercle de la médaille : couleur donnée par le palier, jamais codée en dur
+   dans le SVG (voir header.php / profil.php, classe "medaille-<niveau>"). */
+.medaille-cercle.medaille-bronze  { fill: var(--badge-bronze); }
+.medaille-cercle.medaille-argent  { fill: var(--badge-argent); }
+.medaille-cercle.medaille-or      { fill: var(--badge-or); }
+.medaille-cercle.medaille-diamant { fill: var(--badge-diamant); }
+
+.nav-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 215px;
+    background: var(--couleur-creme);
+    border: 1px solid rgba(30, 57, 86, .1);
+    border-radius: 12px;
+    box-shadow: 0 16px 30px -18px rgba(30, 57, 86, .35);
+    padding: 10px;
+    font-size: 13.5px;
+    z-index: 10;
+}
+
+.nav-menu-entete {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 12px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(30, 57, 86, .08);
+}
+
+.nav-nom-role {
+    display: flex;
+    flex-direction: column;
+}
+
+.nav-nom-role strong {
+    font-size: 13.5px;
+}
+
+.nav-nom-role span {
+    font-size: 11px;
+    color: #7A8291;
+}
+
+.nav-menu a,
+.nav-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 9px 10px;
+    border-radius: 8px;
+    color: var(--couleur-marine);
+    text-decoration: none;
+    background: none;
+    border: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.nav-menu a:hover,
+.nav-menu button:hover {
+    background: rgba(30, 57, 86, .06);
+}
+
+.nav-sep {
+    height: 1px;
+    background: rgba(30, 57, 86, .08);
+    margin: 6px 4px;
+}
+
+.nav-deco {
+    color: var(--couleur-terracotta);
 }
 
 @media (max-width: 600px) {
@@ -312,12 +474,34 @@ input[type="submit"]:hover {
 }
 
 /* -------------------------------------------------------------------------
-   8. Messages flash
+   8. Messages flash (petit popup flottant, pas une bannière dans la page)
    ------------------------------------------------------------------------- */
+.messages-flash {
+    position: fixed;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(90vw, 420px);
+}
+
 .message-flash {
     padding: 0.75rem var(--espacement);
     border-radius: var(--rayon-coins);
-    margin-bottom: var(--espacement);
+    margin: 0;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .18);
+    /* app.js ajoute "message-flash-disparait" avant de retirer l'élément : la
+       transition doit donc porter sur l'état normal, pas sur la classe. */
+    opacity: 1;
+    transition: opacity .3s ease, transform .3s ease;
+}
+
+.message-flash-disparait {
+    opacity: 0;
+    transform: translateY(-8px);
 }
 
 .message-flash-succes {
@@ -448,4 +632,98 @@ body.theme-verre .message-flash-erreur {
     background-color: rgba(183, 74, 56, .10);
     border: 1px solid rgba(183, 74, 56, .35);
     color: var(--couleur-marine);
+}
+
+/* ==========================================================================
+   AJOUT À LA FIN DE public/css/style.css
+   Éléments communs aux pages Contact, CGU et Mentions légales
+   ========================================================================== */
+
+/* Deux valeurs partagées par les trois pages (définies une seule fois) */
+:root {
+    --fond-creme-fonce: rgba(30, 57, 86, 0.06); /* marine à 6 % posé sur le crème */
+    --filet-page: rgba(30, 57, 86, 0.15);       /* filet de 1px */
+}
+
+/* ----- En-tête de page ----- */
+.entete-page {
+    margin: 2rem 0;
+}
+
+.surtitre {
+    margin: 0 0 0.5rem;
+    font-family: var(--police-texte);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--couleur-terracotta);
+}
+
+.entete-page h1 {
+    margin: 0;
+    font-family: var(--police-titres);
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--couleur-marine);
+}
+
+.chapo {
+    max-width: 60ch;
+    margin: 1rem 0 0;
+    font-size: 1.1rem;
+}
+
+.date-maj {
+    margin: 0.75rem 0 0;
+    font-size: 0.9rem;
+    color: rgba(30, 57, 86, 0.75);
+}
+
+/* ----- Liens dans le texte : vert canard, soulignés ----- */
+.page-contact :is(p, li) a,
+.page-cgu .texte-cgu :is(p, li, td) a,
+.page-mentions :is(p, dd) a {
+    color: var(--couleur-teal);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+}
+
+.page-contact :is(p, li) a:hover,
+.page-cgu .texte-cgu :is(p, li, td) a:hover,
+.page-mentions :is(p, dd) a:hover {
+    text-decoration-thickness: 3px;
+}
+
+/* ----- Focus du clavier : contour vert canard, jamais corail ----- */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+    outline: 3px solid var(--couleur-teal);
+    outline-offset: 2px;
+}
+
+/* ----- Impression ----- */
+@media print {
+    body {
+        background: #fff;
+    }
+
+    .entete,
+    footer,
+    .pied-de-page,
+    .sommaire-lateral,
+    .sommaire-mobile,
+    .retour-sommaire {
+        display: none;
+    }
+
+    a[href^="http"]::after {
+        content: " (" attr(href) ")";
+    }
 }

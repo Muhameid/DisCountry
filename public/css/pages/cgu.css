@@ -1,0 +1,363 @@
+/* ==========================================================================
+   Page CGU : thème verre, comme les pages Connexion, Inscription et Villes.
+   - fond beige, en-tête et pied en verre : body.theme-verre (style.css, section 13),
+     activé par theme: 'verre' dans PageController ;
+   - le texte est lu dans un panneau de verre beige (recette de .cx-verre dans
+     compte.css), lueurs floues corail / teal, polices Rubik et IBM Plex Sans ;
+   - un seul texte est affiché à la fois : « En bref » d'abord, puis la rubrique
+     choisie dans le sommaire.
+   Les numéros des rubriques viennent d'un compteur CSS : si une rubrique est
+   masquée, les numéros se suivent quand même.
+   ========================================================================== */
+
+.page-cgu {
+    --titre: 'Rubik', Arial, sans-serif;
+    --texte: 'IBM Plex Sans', Arial, sans-serif;
+
+    position: relative;
+    isolation: isolate;
+    max-width: 1140px;
+    margin-inline: auto;
+    padding: 24px 16px 48px;
+    font-family: var(--texte);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Deux grosses taches de couleur très floues, derrière le contenu */
+.page-cgu::before,
+.page-cgu::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+}
+
+.page-cgu::before {
+    width: 600px;
+    height: 600px;
+    left: -10%;
+    top: 40%;
+    background: rgba(225, 118, 100, 0.38); /* corail */
+}
+
+.page-cgu::after {
+    width: 640px;
+    height: 640px;
+    right: -8%;
+    top: -10%;
+    background: rgba(47, 115, 112, 0.36); /* teal */
+}
+
+.page-cgu h1 {
+    font-family: var(--titre);
+    font-weight: 500;
+}
+
+/* ----- Carte de droite : un seul texte affiché à la fois ----- */
+.texte-cgu {
+    min-width: 0;
+    padding: 20px;
+    font-size: 1.0625rem; /* 17px */
+    line-height: 1.65;
+    counter-reset: rubrique;
+
+    /* Le verre (repris de .cx-verre dans compte.css) */
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(244, 230, 216, 0.5), rgba(234, 219, 203, 0.26));
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: blur(30px) saturate(1.6);
+    backdrop-filter: blur(30px) saturate(1.6);
+    box-shadow: 0 40px 90px -40px rgba(30, 57, 86, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.75),
+                inset 0 -1px 0 rgba(180, 150, 120, 0.18);
+}
+
+/* Navigateur sans le flou (rare) : fond beige plein, toujours lisible */
+@supports not (backdrop-filter: blur(1px)) {
+    .texte-cgu {
+        background-color: #F1E4D7;
+    }
+}
+
+.texte-cgu p,
+.texte-cgu ul {
+    margin: 0 0 1rem;
+}
+
+.texte-cgu ul {
+    padding-left: 1.25rem;
+}
+
+.texte-cgu li {
+    margin-bottom: 0.4rem;
+}
+
+/* Avec JavaScript, seul le panneau choisi reste visible */
+.texte-cgu [hidden] {
+    display: none;
+}
+
+/* Titres des panneaux (« En bref » et les rubriques) */
+.en-bref h2,
+.rubrique-cgu h2 {
+    margin: 0 0 1.25rem;
+    font-family: var(--titre);
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--couleur-marine);
+}
+
+.rubrique-cgu h2 {
+    counter-increment: rubrique;
+}
+
+.rubrique-cgu h2::before {
+    content: counter(rubrique) ". ";
+}
+
+/* Avec JavaScript, la numérotation est posée par le script (un compteur CSS ignore
+   les panneaux masqués) */
+.js-onglets .rubrique-cgu h2::before {
+    content: attr(data-num) ". ";
+}
+
+.en-bref {
+    scroll-margin-top: 1rem;
+}
+
+.invite-sommaire {
+    margin: 1.5rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--filet-page);
+    font-size: 0.95rem;
+    color: rgba(30, 57, 86, 0.8);
+}
+
+.rubrique-cgu {
+    scroll-margin-top: 1rem;
+}
+
+.rubrique-cgu h3 {
+    margin: 2rem 0 0.5rem;
+    font-family: var(--police-texte);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--couleur-marine);
+    scroll-margin-top: 1rem;
+}
+
+.rubrique-corps > h3:first-child,
+.rubrique-cgu h3:first-of-type {
+    margin-top: 0;
+}
+
+/* ----- Tableaux : simples, filets entre les lignes, pas de fond ----- */
+.texte-cgu table {
+    width: 100%;
+    margin: 0 0 1rem;
+    border-collapse: collapse;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.texte-cgu th,
+.texte-cgu td {
+    padding: 0.75rem 1rem 0.75rem 0;
+    border-bottom: 1px solid var(--filet-page);
+    text-align: left;
+    vertical-align: top;
+}
+
+.texte-cgu th {
+    font-weight: 700;
+}
+
+/* ----- Sommaires (même style pour les deux) ----- */
+.sommaire-lateral ol,
+.sommaire-mobile ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: sommaire;
+}
+
+.sommaire-lateral li:not(.sans-numero),
+.sommaire-mobile li:not(.sans-numero) {
+    counter-increment: sommaire;
+}
+
+.sommaire-lateral a,
+.sommaire-mobile a {
+    display: block;
+    padding: 6px 0;
+    font-family: var(--police-texte);
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--couleur-marine);
+    /* Soulignés en permanence : on voit tout de suite que chaque ligne est un lien */
+    text-decoration: underline;
+    text-decoration-color: rgba(47, 115, 112, 0.55);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+}
+
+/* La rubrique actuellement ouverte : gras, terracotta, soulignement épais */
+.sommaire-lateral a[aria-current="true"],
+.sommaire-mobile a[aria-current="true"] {
+    font-weight: 700;
+    color: var(--couleur-terracotta);
+    text-decoration-color: var(--couleur-terracotta);
+    text-decoration-thickness: 3px;
+}
+
+.sommaire-lateral li:not(.sans-numero) a::before,
+.sommaire-mobile li:not(.sans-numero) a::before {
+    content: counter(sommaire) ". ";
+}
+
+.sommaire-lateral a:hover,
+.sommaire-lateral a:focus-visible,
+.sommaire-mobile a:hover,
+.sommaire-mobile a:focus-visible {
+    color: var(--couleur-teal);
+    text-decoration-color: var(--couleur-teal);
+    text-decoration-thickness: 2px;
+}
+
+.sommaire-titre {
+    margin: 0 0 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--couleur-marine);
+}
+
+/* ----- Sommaire mobile (repliable, sous « En bref ») ----- */
+.sommaire-mobile {
+    margin: 0 0 1.5rem;
+}
+
+.sommaire-mobile summary {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 16px;
+    background: var(--fond-creme-fonce);
+    border-radius: var(--rayon-coins);
+    font-weight: 700;
+    color: var(--couleur-marine);
+    cursor: pointer;
+}
+
+.sommaire-mobile ol {
+    padding: 0.5rem 16px 0;
+}
+
+/* ----- Petits écrans : une colonne, sommaire lateral masqué ----- */
+.sommaire-lateral {
+    display: none;
+}
+
+/* ----- 600px et plus ----- */
+@media (min-width: 600px) {
+    .page-cgu {
+        padding-inline: 24px;
+    }
+
+    .texte-cgu {
+        padding: 32px;
+    }
+
+    .en-bref h2,
+    .rubrique-cgu h2 {
+        font-size: 1.85rem;
+    }
+}
+
+/* ----- 1 024px et plus : sommaire à gauche, texte à droite ----- */
+@media (min-width: 1024px) {
+    .page-cgu {
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        column-gap: 32px;
+        align-items: start;
+    }
+
+    .page-cgu .entete-page {
+        grid-column: 1 / -1;
+    }
+
+    .sommaire-lateral {
+        display: block;
+        grid-column: 1;
+    }
+
+    .texte-cgu {
+        grid-column: 2;
+        min-height: 420px;
+        padding: 40px;
+    }
+
+    .sommaire-mobile {
+        display: none;
+    }
+}
+
+/* Sommaire collé pendant le défilement, si l'écran est assez haut */
+@media (min-width: 1024px) and (min-height: 600px) {
+    .sommaire-lateral {
+        position: sticky;
+        top: 24px;
+        max-height: calc(100vh - 48px);
+        overflow-y: auto;
+    }
+}
+
+/* ----- Impression : une seule colonne, sans sommaires, tous les textes à la suite ----- */
+@media print {
+    .page-cgu {
+        display: block;
+    }
+
+    .page-cgu::before,
+    .page-cgu::after {
+        display: none;
+    }
+
+    .texte-cgu {
+        max-width: none;
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .texte-cgu [hidden] {
+        display: block;
+    }
+
+    .rubrique-cgu {
+        margin-top: 2rem;
+    }
+
+    .invite-sommaire {
+        display: none;
+    }
+
+    .js-onglets .rubrique-cgu h2::before {
+        content: attr(data-num) ". ";
+    }
+
+    /* Ces règles passent après celles de style.css : on répète donc le masquage ici */
+    .sommaire-lateral,
+    .sommaire-mobile {
+        display: none;
+    }
+}

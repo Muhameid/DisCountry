@@ -355,6 +355,32 @@
     text-underline-offset: 3px;
 }
 
+/* Lien "Mot de passe oublié ?", juste sous le champ mot de passe, aligné à droite. */
+.cx-oublie {
+    margin-top: 8px;
+    text-align: right;
+}
+
+.cx-oublie a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--couleur-marine);
+}
+
+.cx-oublie a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.cx-oublie svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+}
+
 /* -------------------------------------------------------------------------
    9. Carte photo (grand écran uniquement). La photo est directement le fond
    de la carte (couleurs naturelles, pas de teinte) ; le contenu est calé en
@@ -375,14 +401,18 @@
         min-height: 0;
         border-radius: 20px;
         overflow: hidden;
-        background: url('../../img/connexion/fourviere.jpg') 58% 30% / cover;
+        background-color: #d7d1c8;
+        background-image: url('../../img/connexion/test.png');
+        background-position: 50% 50%;
+        background-size: cover;
+        background-repeat: no-repeat;
     }
 
     /* Inscription : la carte passe à gauche (les colonnes restent égales, déjà
        fixées par .cx-verre ci-dessus), avec sa propre photo. */
     .cx-inscription .cx-carte {
         order: -1;
-        background-image: url('../../img/connexion/subsistances.jpg');
+        background-image: url('../../img/connexion/img_inscription.png');
         background-position: 50% 50%;
     }
 
@@ -437,7 +467,7 @@
 }
 
 /* -------------------------------------------------------------------------
-   11. Alerte générale (identifiants incorrects, compte suspendu…)
+   11. Alerte générale (compte suspendu, trop de tentatives…)
    ------------------------------------------------------------------------- */
 .cx-alerte {
     display: flex;
@@ -479,6 +509,12 @@
     border-color: var(--erreur);
 }
 
+/* Astérisque des champs obligatoires. aria-hidden : le lecteur d'écran annonce déjà
+   "obligatoire" via l'attribut required de l'input, pas besoin de lire "étoile" en plus. */
+.cx-requis {
+    color: var(--erreur);
+}
+
 .cx-msg-champ {
     display: flex;
     gap: 6px;
@@ -486,6 +522,14 @@
     margin-top: 8px;
     font-size: 13px;
     color: var(--erreur);
+}
+
+/* Sans ça, l'attribut "hidden" (posé par compte.js, ou par la vue au premier chargement)
+   ne sert à rien : [hidden] { display: none } vient de la feuille du navigateur, donc
+   perd face à ".cx-msg-champ { display: flex }" qui vient du CSS du site, même à
+   spécificité égale (l'origine "auteur" passe toujours avant l'origine "agent utilisateur"). */
+.cx-msg-champ[hidden] {
+    display: none;
 }
 
 .cx-msg-champ svg {
