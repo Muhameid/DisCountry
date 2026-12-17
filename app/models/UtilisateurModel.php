@@ -14,11 +14,17 @@ class UtilisateurModel
      *
      * Le mot de passe n'est volontairement PAS sélectionné : cette ligne circule dans
      * tout le site (gabarit, contrôleurs), l'empreinte n'a rien à y faire.
+     *
+     * avatar et libelle_role sont inclus (en plus de code_role) depuis la refonte de la
+     * nav : le menu déroulant du gabarit (header.php) affiche l'avatar et le libellé du
+     * rôle pour TOUT utilisateur connecté, sur toutes les pages — pas seulement sur Mon
+     * profil (trouverProfil()). Même ligne déjà lue, juste deux colonnes de plus.
      */
     public function trouverActif(int $id): ?array
     {
         $requete = db()->prepare(
-            'SELECT u.id_utilisateur, u.pseudo, u.nom, u.prenom, u.email, r.code AS code_role
+            'SELECT u.id_utilisateur, u.pseudo, u.nom, u.prenom, u.email, u.avatar,
+                    r.code AS code_role, r.libelle AS libelle_role
                FROM utilisateur u
                JOIN role r ON r.id_role = u.id_role
               WHERE u.id_utilisateur = :id
