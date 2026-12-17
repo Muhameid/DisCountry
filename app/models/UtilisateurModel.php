@@ -96,7 +96,9 @@ class UtilisateurModel
                 'UPDATE utilisateur
                     SET nb_echecs_connexion = 0,
                         dernier_echec_connexion = NULL,
-                        derniere_connexion = NOW()
+                        derniere_connexion = NOW(),
+                        jeton_reinit_hash = NULL,
+                        jeton_reinit_expire_le = NULL
                   WHERE id_utilisateur = :id'
             );
             $requete->execute(['id' => $id]);
@@ -109,7 +111,9 @@ class UtilisateurModel
                 SET nb_echecs_connexion = 0,
                     dernier_echec_connexion = NULL,
                     derniere_connexion = NOW(),
-                    mot_de_passe = :mot_de_passe
+                    mot_de_passe = :mot_de_passe,
+                    jeton_reinit_hash = NULL,
+                    jeton_reinit_expire_le = NULL
               WHERE id_utilisateur = :id'
         );
         $requete->execute(['mot_de_passe' => $nouveauHash, 'id' => $id]);
@@ -210,7 +214,83 @@ class UtilisateurModel
     /** Onglet "Mot de passe". $hash = password_hash() du NOUVEAU mot de passe. */
     public function modifierMotDePasse(int $id, string $hash): void
     {
-        $requete = db()->prepare('UPDATE utilisateur SET mot_de_passe = :mot_de_passe WHERE id_utilisateur = :id');
+        $requete = db()->prepare(
+            'UPDATE utilisateur
+                SET mot_de_passe = :mot_de_passe,
+                    jeton_reinit_hash = NULL,
+                    jeton_reinit_expire_le = NULL
+              WHERE id_utilisateur = :id'
+        );
+        $requete->execute(['mot_de_passe' => $hash, 'id' => $id]);
+    }
+
+    /**
+     * Le compte correspondant à cet e-mail (unique en base), ou null.
+     * $actif sert à CompteController::motDePasseOublie() : on ne génère jamais de jeton
+     * pour un compte désactivé.
+     */
+    public function trouverParEmail(string $email): ?array
+    {
+        $requete = db()->prepare('SELECT id_utilisateur, pseudo, actif FROM utilisateur WHERE email = :email');
+        $requete->execute(['email' => $email]);
+
+        return $requete->fetch() ?: null;
+    }
+
+    /**
+     * Génère un jeton de réinitialisation de mot de passe, valable 2 heures, et le
+     * range en base (sous forme de hachage SHA-256 : jamais le jeton en clair, comme un
+     * mot de passe). Renvoie le jeton EN CLAIR, uniquement pour construire le lien du
+     * mail — il n'est jamais stocké nulle part.
+     */
+    public function genererJetonReinitialisation(int $id): string
+    {
+        $jetonBrut = bin2hex(random_bytes(32));
+
+        $requete = db()->prepare(
+            'UPDATE utilisateur
+                SET jeton_reinit_hash = :hash,
+                    jeton_reinit_expire_le = DATE_ADD(NOW(), INTERVAL 2 HOUR)
+              WHERE id_utilisateur = :id'
+        );
+        $requete->execute(['hash' => hash('sha256', $jetonBrut), 'id' => $id]);
+
+        return $jetonBrut;
+    }
+
+    /**
+     * Le compte correspondant à un jeton de réinitialisation ENCORE valide (pas expiré,
+     * compte actif), ou null. Le jeton reçu (en clair, dans le lien du mail) est
+     * rehaché ici pour être comparé au hachage stocké en base.
+     */
+    public function trouverParJetonValide(string $jetonBrut): ?array
+    {
+        $requete = db()->prepare(
+            'SELECT id_utilisateur, pseudo
+               FROM utilisateur
+              WHERE jeton_reinit_hash = :hash
+                AND jeton_reinit_expire_le > NOW()
+                AND actif = TRUE'
+        );
+        $requete->execute(['hash' => hash('sha256', $jetonBrut)]);
+
+        return $requete->fetch() ?: null;
+    }
+
+    /**
+     * Remplace le mot de passe ET efface le jeton de réinitialisation dans la MÊME
+     * requête : c'est ce qui rend le jeton inutilisable une seconde fois (point de
+     * sécurité central de toute la fonctionnalité "mot de passe oublié").
+     */
+    public function reinitialiserMotDePasse(int $id, string $hash): void
+    {
+        $requete = db()->prepare(
+            'UPDATE utilisateur
+                SET mot_de_passe = :mot_de_passe,
+                    jeton_reinit_hash = NULL,
+                    jeton_reinit_expire_le = NULL
+              WHERE id_utilisateur = :id'
+        );
         $requete->execute(['mot_de_passe' => $hash, 'id' => $id]);
     }
 
