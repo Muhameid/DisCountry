@@ -1,0 +1,6 @@
+2026-12-14 : Analyser l'architecture MVC du projet DisCountry et identifier les fichiers et mécanismes nécessaires à l'implémentation de l'espace de modération des propositions de lieux (issue #38).
+2026-12-14 : Concevoir le modèle ModerationModel pour lister les propositions en attente, valider ou refuser un lieu et enregistrer chaque décision dans journal_moderation avec des requêtes SQL préparées et des transactions.
+2026-12-14 : Implémenter ModerationController, ValiderLieuRequest et RefuserLieuRequest en respectant les contrôles de rôles, la validation des formulaires et la protection CSRF.
+2026-12-14 : Créer la vue de modération des propositions avec affichage des informations des lieux, des photos et des formulaires de validation et de refus.
+2026-12-14 : Ajouter les routes de modération, le lien réservé aux modérateurs et administrateurs dans la navigation ainsi que le CSS responsive.
+2026-12-14 : Vérifier le fonctionnement de la modération, les droits d'accès, les jetons CSRF, la validation des données et la prévention du traitement multiple d'une même proposition.

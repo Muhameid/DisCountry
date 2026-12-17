@@ -66,6 +66,10 @@
                 <a href="?route=admin/faq">Backoffice</a>
             <?php endif; ?>
 
+            <?php if ($utilisateur !== null && in_array($utilisateur['code_role'], ['moderateur', 'admin'], true)): ?>
+                <a href="?route=moderation/propositions">Modération</a>
+            <?php endif; ?>
+
             <?php if ($utilisateur !== null): ?>
                 <a href="?route=profil"<?php if ($routeActuelle === 'profil'): ?> aria-current="page"<?php endif; ?>><?= e($utilisateur['pseudo']) ?></a>
                 <!-- Un simple <a> suffirait pour naviguer, mais pas pour SE DÉCONNECTER :

@@ -40,6 +40,11 @@ $routes = [
     'admin/faq/supprimer' => ['FaqController', 'adminSupprimer'],  // formulaire POST uniquement
 
     'proposer'          => ['PropositionController', 'ajouter'],
+
+    // --- Modération des propositions de lieux (Olivier) -----------------------
+    'moderation/propositions'          => ['ModerationController', 'propositions'],
+    'moderation/propositions/valider'  => ['ModerationController', 'valider'],  // formulaire POST
+    'moderation/propositions/refuser'  => ['ModerationController', 'refuser'],  // formulaire POST
 ];
 
 // --- Route de test, en local UNIQUEMENT ------------------------------------------
