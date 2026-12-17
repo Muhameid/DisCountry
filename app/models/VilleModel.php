@@ -3,7 +3,7 @@
  * MODELE des villes (Timothy).
  *
  * Toutes les requetes SQL sur les villes sont ici, en requetes preparees.
- * Une ville n'est visible sur le site que si l'admin l'a publiee (publiee = TRUE).
+ * Une ville n'est visible sur le site que si son statut vaut 'publiee'.
  */
 class VilleModel
 {
@@ -31,7 +31,7 @@ class VilleModel
              FROM ville v
              INNER JOIN region r
                 ON r.id_region = v.id_region
-             WHERE v.publiee = TRUE
+             WHERE v.statut = \'publiee\'
              ORDER BY v.nom'
         );
 
@@ -51,7 +51,7 @@ class VilleModel
              FROM photo_ville p
              INNER JOIN ville v
                 ON v.id_ville = p.id_ville
-             WHERE v.publiee = TRUE
+             WHERE v.statut = \'publiee\'
              ORDER BY p.id_ville, p.ordre, p.id_photo'
         );
 
@@ -78,7 +78,7 @@ class VilleModel
              INNER JOIN region r
                 ON r.id_region = v.id_region
              WHERE v.id_ville = :id
-               AND v.publiee = TRUE'
+               AND v.statut = \'publiee\''
         );
 
         $requete->execute(['id' => $id]);
