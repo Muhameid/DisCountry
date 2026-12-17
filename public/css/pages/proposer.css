@@ -1,45 +1,282 @@
-/* Page Proposer une pépite */
+/* ==========================================================================
+   Page Proposer une pépite : même style que les pages Contact et Inscription.
+   - thème verre (theme: 'verre' dans PropositionController) ;
+   - une carte en verre beige avec deux colonnes : à gauche un panneau marine
+     (titre et étapes), à droite le formulaire ;
+   - sur petit écran, les deux colonnes s'empilent.
+   ========================================================================== */
+
+/* ---------- 1. La page : polices et deux taches de couleur floues ---------- */
+
+.page-proposer {
+    --titre: 'Rubik', Arial, sans-serif;
+    --texte: 'IBM Plex Sans', Arial, sans-serif;
+
+    position: relative;
+    isolation: isolate;
+    max-width: 1040px;
+    margin-inline: auto;
+    padding: 24px 16px 32px;
+    font-family: var(--texte);
+}
+
+.page-proposer::before,
+.page-proposer::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+}
+
+.page-proposer::before {
+    width: 600px;
+    height: 600px;
+    left: -10%;
+    top: 40%;
+    background: rgba(225, 118, 100, 0.38); /* corail */
+}
+
+.page-proposer::after {
+    width: 640px;
+    height: 640px;
+    right: -8%;
+    top: -10%;
+    background: rgba(47, 115, 112, 0.36); /* teal */
+}
+
+/* ---------- 2. La carte en verre (même recette que la page Contact) ---------- */
+
+.carte-proposer {
+    display: grid;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(244, 230, 216, 0.5), rgba(234, 219, 203, 0.26));
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(30px);
+    box-shadow: 0 40px 90px -40px rgba(30, 57, 86, 0.45);
+}
+
+/* ---------- 3. Colonne de gauche : panneau marine ---------- */
+
+.infos-proposer {
+    align-self: start; /* le panneau garde la hauteur de son texte */
+    padding: 24px;
+    border-radius: 20px;
+    color: var(--couleur-blanc);
+    background-color: var(--couleur-marine);
+}
+
+.infos-proposer .surtitre {
+    margin: 0 0 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--couleur-corail);
+}
+
+.infos-proposer h1 {
+    margin: 0 0 1rem;
+    font-family: var(--titre);
+    font-weight: 500;
+    font-size: 2.3rem;
+    line-height: 1.15;
+    color: var(--couleur-blanc);
+}
 
 .intro-proposition {
-    max-width: 600px;
+    margin: 0 0 1.5rem;
+    font-size: 1.05rem;
+    line-height: 1.5;
 }
 
-/* Liste des villes, même style que les autres champs */
-.champ select {
-    font-family: var(--police-texte);
-    font-size: 1rem;
-    padding: 0.5rem;
-    border: 1px solid var(--couleur-marine);
-    border-radius: var(--rayon-coins);
-    background-color: var(--couleur-blanc);
-}
-
-/* Cases des types */
-.champ-types {
-    border: none;
+/* Les trois étapes, avec un numéro rond */
+.etapes-proposer {
+    margin: 0;
     padding: 0;
-    margin-left: 0;
+    list-style: none;
+    counter-reset: etape;
 }
 
-.champ-types legend {
+.etapes-proposer li {
+    position: relative;
+    margin-bottom: 1rem;
+    padding-left: 2.6rem;
+    line-height: 1.45;
+    counter-increment: etape;
+}
+
+.etapes-proposer li::before {
+    content: counter(etape);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background-color: var(--couleur-corail);
+    color: var(--couleur-blanc);
     font-weight: 700;
+    text-align: center;
+    line-height: 1.8rem;
+}
+
+.etapes-proposer strong {
+    display: block;
+}
+
+/* ---------- 4. Colonne de droite : le formulaire ---------- */
+
+.page-proposer .formulaire {
+    max-width: none;
+    padding: 20px 12px 12px;
+}
+
+.page-proposer .champ {
+    display: block; /* annule le flex de style.css */
+    margin-bottom: 0.9rem;
+}
+
+.page-proposer .champ label,
+.page-proposer .champ-types legend {
+    display: block;
     margin-bottom: 0.3rem;
-}
-
-.champ-types .case {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-weight: 400;
-}
-
-.champ-types .case input {
-    width: auto;
-    padding: 0;
-    border: none;
+    font-size: 0.95rem;
+    font-weight: 500;
 }
 
 .facultatif {
     font-weight: 400;
+    font-size: 0.85rem;
+    color: #5B6B80;
+}
+
+/* Les champs : même style que sur la page Contact */
+.page-proposer .champ input,
+.page-proposer .champ select,
+.page-proposer .champ textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 14px;
+    border: 1px solid rgba(30, 57, 86, 0.2);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.7);
+    font-family: var(--texte);
+    font-size: 1rem; /* 1rem minimum : sinon les iPhone zooment sur la page */
+    color: var(--couleur-marine);
+}
+
+.page-proposer .champ textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+/* ---------- 5. Les types de lieu : des pastilles à cliquer ---------- */
+
+.champ-types {
+    margin: 0 0 0.9rem;
+    padding: 0;
+    border: 0;
+}
+
+.page-proposer .champ-types .case {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0.4rem 0.4rem 0;
+    padding: 8px 16px;
+    border: 1px solid rgba(30, 57, 86, 0.25);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* On cache la petite case carrée, toute la pastille sert de case à cocher */
+.page-proposer .champ-types .case input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+/* Pastille cochée : fond marine */
+.champ-types .case:has(input:checked) {
+    background-color: var(--couleur-marine);
+    border-color: var(--couleur-marine);
+    color: var(--couleur-blanc);
+}
+
+/* Contour visible quand on navigue au clavier */
+.champ-types .case:has(input:focus-visible) {
+    outline: 2px solid var(--couleur-teal);
+    outline-offset: 2px;
+}
+
+/* ---------- 6. Photo et bouton d'envoi ---------- */
+
+.page-proposer .champ input[type="file"] {
+    padding: 8px;
+    font-size: 0.95rem;
+}
+
+.page-proposer .champ input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    background-color: var(--couleur-marine);
+    color: var(--couleur-blanc);
+    font-family: var(--texte);
+    cursor: pointer;
+}
+
+.page-proposer .bouton {
+    display: block;
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 13px 24px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--couleur-terracotta);
+    color: var(--couleur-blanc);
+    font-family: var(--texte);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.page-proposer .bouton:hover {
+    background: #9C3D2D;
+}
+
+.page-proposer .erreur-champ {
+    margin: 0.35rem 0 0;
     font-size: 0.9rem;
+    color: var(--couleur-terracotta);
+}
+
+/* ---------- 7. Grand écran : les deux colonnes côte à côte ---------- */
+
+@media (min-width: 900px) {
+    .page-proposer {
+        padding: 24px 24px 32px;
+    }
+
+    .carte-proposer {
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+        gap: 16px;
+    }
+
+    .infos-proposer {
+        padding: 28px;
+    }
+
+    .page-proposer .formulaire {
+        padding: 20px 24px 12px;
+    }
 }

@@ -2,6 +2,9 @@
 // Page « Proposer une pépite » : ?route=proposer
 class PropositionController extends Controller
 {
+    // Mêmes polices que les pages Contact et Inscription (thème verre)
+    private const POLICES = 'https://fonts.googleapis.com/css2?family=Rubik:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap';
+
     public function ajouter(): void
     {
         // Il faut être connecté pour proposer une pépite
@@ -56,6 +59,6 @@ class PropositionController extends Controller
             'request' => $request,
             'villes'  => $villeModele->listerPubliees($villeModele->compterPubliees(), 0),
             'types'   => (new TypeLieuModel())->lister(),
-        ], titre: 'Proposer une pépite', css: 'proposer');
+        ], titre: 'Proposer une pépite', css: 'proposer', theme: 'verre', polices: self::POLICES);
     }
 }

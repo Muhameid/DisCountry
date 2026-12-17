@@ -3,13 +3,35 @@
 
 // Les types cochés avant l'envoi, pour les recocher s'il y a une erreur
 $typesCoches = (array) ($request->donnees()['types'] ?? []);
-?>
-<h1>Proposer une pépite</h1>
-<p class="intro-proposition">
-    Vous connaissez un lieu que les touristes ne connaissent pas ? Proposez-le, un modérateur
-    le vérifie avant qu'il apparaisse sur le site.
-</p>
 
+// Texte affiché sur chaque pastille (la base garde Manger, Voir, Faire, Sortir)
+$nomsTypes = [
+    'Manger' => 'Restos et cafés',
+    'Voir'   => 'Musées et monuments',
+    'Faire'  => 'Balades et activités',
+    'Sortir' => 'Bars et soirées',
+];
+?>
+<div class="page-proposer">
+<div class="carte-proposer">
+
+<!-- Colonne de gauche : le titre et comment ça marche -->
+<div class="infos-proposer">
+    <p class="surtitre">Partagez votre adresse</p>
+    <h1>Proposer une pépite</h1>
+    <p class="intro-proposition">
+        Vous connaissez un lieu que les touristes ne connaissent pas ? Proposez-le, un modérateur
+        le vérifie avant qu'il apparaisse sur le site.
+    </p>
+
+    <ol class="etapes-proposer">
+        <li><strong>Vous remplissez la fiche</strong> Le nom, l'adresse, le type de lieu et votre conseil.</li>
+        <li><strong>Un modérateur la vérifie</strong> Il regarde si le lieu existe et s'il n'est pas déjà sur le site.</li>
+        <li><strong>La pépite est publiée</strong> Elle apparaît sur la page de sa ville.</li>
+    </ol>
+</div>
+
+<!-- Colonne de droite : le formulaire -->
 <form method="post" action="?route=proposer" class="formulaire" enctype="multipart/form-data">
     <?= champCsrf() ?>
 
@@ -53,7 +75,7 @@ $typesCoches = (array) ($request->donnees()['types'] ?? []);
             <label class="case">
                 <input type="checkbox" name="types[]" value="<?= e($type['id_type']) ?>"
                     <?= in_array($type['id_type'], $typesCoches) ? 'checked' : '' ?>>
-                <?= e($type['libelle']) ?>
+                <?= e($nomsTypes[$type['libelle']] ?? $type['libelle']) ?>
             </label>
         <?php endforeach; ?>
         <?php if ($request->erreur('types')): ?>
@@ -100,3 +122,6 @@ $typesCoches = (array) ($request->donnees()['types'] ?? []);
 
     <button type="submit" class="bouton">Envoyer ma proposition</button>
 </form>
+
+</div>
+</div>
