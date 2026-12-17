@@ -48,6 +48,10 @@ $routes = [
     'moderation/propositions'          => ['ModerationController', 'propositions'],
     'moderation/propositions/valider'  => ['ModerationController', 'valider'],  // formulaire POST
     'moderation/propositions/refuser'  => ['ModerationController', 'refuser'],  // formulaire POST
+
+    // --- Backoffice étiquettes (Cédric) ----------------------------------------
+    'admin/etiquettes'            => ['EtiquetteController', 'adminListe'],
+    'admin/etiquettes/supprimer'  => ['EtiquetteController', 'adminSupprimer'], // formulaire POST
 ];
 
 // --- Route de test, en local UNIQUEMENT ------------------------------------------
