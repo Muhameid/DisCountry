@@ -39,11 +39,12 @@ $routes = [
     'admin/faq/modifier'  => ['FaqController', 'adminModifier'],   // + &id=…
     'admin/faq/supprimer' => ['FaqController', 'adminSupprimer'],  // formulaire POST uniquement
 
-    // --- Cédric ---------------------------------------------------------------
     'proposer'          => ['PropositionController', 'ajouter'],
-    'moderation/propositions' => ['PropositionController', 'moderationListe'],
-    'moderation/propositions/valider' => ['PropositionController', 'valider'], // formulaire POST
-    'moderation/propositions/refuser' => ['PropositionController', 'refuser'], // formulaire POST
+
+    // --- Modération des propositions de lieux (Olivier) -----------------------
+    'moderation/propositions'          => ['ModerationController', 'propositions'],
+    'moderation/propositions/valider'  => ['ModerationController', 'valider'],  // formulaire POST
+    'moderation/propositions/refuser'  => ['ModerationController', 'refuser'],  // formulaire POST
 ];
 
 // --- Route de test, en local UNIQUEMENT ------------------------------------------
