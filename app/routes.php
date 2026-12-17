@@ -17,19 +17,37 @@ $routes = [
     // --- Pages publiques -----------------------------------------------------
     'accueil'           => ['AccueilController', 'index'],   // Maëlle
     'villes'            => ['VilleController', 'index'],     // Timothy
+    'ville'             => ['VilleController', 'voir'],      // Timothy - page d'une ville
     'lieux'             => ['LieuController', 'index'],      // Olivier
     'lieu'              => ['LieuController', 'voir'],       // Olivier - fiche individuelle
     'lieu/avis'         => ['AvisController', 'ajouter'],    // Olivier - ajout d'un avis
+    'lieu/signaler'     => ['SignalementController', 'signaler'],
     'faq'               => ['FaqController', 'index'],
     'contact'           => ['ContactController', 'index'],   // Patricia
     'cgu'               => ['PageController', 'cgu'],        // Patricia
     'mentions-legales'  => ['PageController', 'mentionsLegales'], // Patricia
+    'connexion'         => ['CompteController', 'connexion'], // Mouhammed
+    'inscription'       => ['CompteController', 'inscription'], // Mouhammed
+    'deconnexion'       => ['CompteController', 'deconnexion'], // Mouhammed
+    'mot-de-passe-oublie'               => ['CompteController', 'motDePasseOublie'],
+    'mot-de-passe-oublie/reinitialiser' => ['CompteController', 'reinitialiserMotDePasse'],
+    'profil'                 => ['ProfilController', 'index'],            // Mouhammed
+    'profil/infos'            => ['ProfilController', 'modifierInfos'],    // formulaire POST
+    'profil/mot-de-passe'     => ['ProfilController', 'modifierMotDePasse'], // formulaire POST
+    'profil/favori/retirer'   => ['ProfilController', 'retirerFavori'],    // formulaire POST
 
     // --- Backoffice (chaque méthode commence par $this->exigerRole(...)) ------
     'admin/faq'           => ['FaqController', 'adminListe'],
     'admin/faq/ajouter'   => ['FaqController', 'adminAjouter'],
     'admin/faq/modifier'  => ['FaqController', 'adminModifier'],   // + &id=…
     'admin/faq/supprimer' => ['FaqController', 'adminSupprimer'],  // formulaire POST uniquement
+
+    'proposer'          => ['PropositionController', 'ajouter'],
+
+    // --- Modération des propositions de lieux (Olivier) -----------------------
+    'moderation/propositions'          => ['ModerationController', 'propositions'],
+    'moderation/propositions/valider'  => ['ModerationController', 'valider'],  // formulaire POST
+    'moderation/propositions/refuser'  => ['ModerationController', 'refuser'],  // formulaire POST
 ];
 
 // --- Route de test, en local UNIQUEMENT ------------------------------------------

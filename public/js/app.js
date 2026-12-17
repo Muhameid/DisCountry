@@ -1,4 +1,91 @@
-// Fichier JavaScript réservé pour plus tard.
-// Pour l'instant, le site fonctionne sans JavaScript (l'accordéon FAQ utilise
-// <details>/<summary>, natif au navigateur). Ajoutez ici le JS de votre page,
-// avec addEventListener plutôt que des attributs onclick/onsubmit dans le HTML.
+/* ==========================================================================
+   Page Contact : l'aide sous la liste des motifs change avec le motif choisi
+   ========================================================================== */
+(function () {
+    var selectMotif = document.getElementById('motif');
+    var aideMotif = document.getElementById('aide-motif');
+
+    // Sur les autres pages, il n'y a pas de #motif : on ne fait rien.
+    if (!selectMotif || !aideMotif) {
+        return;
+    }
+
+    var texteParDefaut = 'Précise ta demande en quelques lignes.';
+
+    function afficherAide() {
+        var option = selectMotif.options[selectMotif.selectedIndex];
+        var aide = option ? option.getAttribute('data-aide') : null;
+        aideMotif.textContent = aide ? aide : texteParDefaut;
+    }
+
+    selectMotif.addEventListener('change', afficherAide);
+    afficherAide(); // une fois au chargement : un motif peut déjà être re-sélectionné
+})();
+
+const boutonMenu = document.querySelector('.bouton-menu');
+const menuPrincipal = document.querySelector('.menu-principal');
+
+if (boutonMenu && menuPrincipal) {
+    boutonMenu.addEventListener('click', () => {
+        const menuOuvert = boutonMenu.getAttribute('aria-expanded') === 'true';
+
+        boutonMenu.setAttribute('aria-expanded', !menuOuvert);
+
+        boutonMenu.setAttribute(
+            'aria-label',
+            menuOuvert ? 'Ouvrir le menu' : 'Fermer le menu'
+        );
+
+        menuPrincipal.classList.toggle('menu-ouvert');
+    });
+}
+
+// Menu déroulant du compte dans la nav (avatar + pseudo + chevron) : Mon profil,
+// Backoffice (si modérateur/admin), Déconnexion. Se ferme au clic sur le
+// déclencheur, au clic en dehors, et à la touche Échap.
+const navDeclencheur = document.getElementById('nav-declencheur');
+const navMenu = document.getElementById('nav-menu');
+
+if (navDeclencheur && navMenu) {
+    const fermerNavMenu = () => {
+        navMenu.hidden = true;
+        navDeclencheur.setAttribute('aria-expanded', 'false');
+    };
+
+    navDeclencheur.addEventListener('click', () => {
+        const dejaOuvert = navDeclencheur.getAttribute('aria-expanded') === 'true';
+
+        if (dejaOuvert) {
+            fermerNavMenu();
+        } else {
+            navMenu.hidden = false;
+            navDeclencheur.setAttribute('aria-expanded', 'true');
+        }
+    });
+
+    document.addEventListener('click', (evenement) => {
+        if (
+            !navMenu.hidden
+            && !navMenu.contains(evenement.target)
+            && !navDeclencheur.contains(evenement.target)
+        ) {
+            fermerNavMenu();
+        }
+    });
+
+    document.addEventListener('keydown', (evenement) => {
+        if (evenement.key === 'Escape' && !navMenu.hidden) {
+            fermerNavMenu();
+            navDeclencheur.focus();
+        }
+    });
+}
+
+// Popups de messages flash (succès/erreur) : disparaissent seules après quelques
+// secondes, décalées pour ne pas s'empiler pile au même instant s'il y en a plusieurs.
+document.querySelectorAll('.message-flash').forEach((message, position) => {
+    setTimeout(() => {
+        message.classList.add('message-flash-disparait');
+        message.addEventListener('transitionend', () => message.remove(), { once: true });
+    }, 4000 + position * 300);
+});

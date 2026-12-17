@@ -87,6 +87,7 @@ class LieuModel
     {
         $requete = db()->prepare(
             'SELECT
+                e.id_utilisateur,
                 e.note,
                 e.commentaire,
                 e.date_visite,
@@ -130,5 +131,100 @@ class LieuModel
                 ? (float) $statistiques['moyenne']
                 : null,
         ];
+    }
+
+    // --- Proposer une pépite (Cédric) ---
+
+    // Ajoute une pépite proposée par un membre. Elle part « en attente » (valeur par défaut de la base).
+    // Renvoie l'id du nouveau lieu.
+    public function ajouterPepite(array $pepite, int $idProposeur): int
+    {
+        $requete = db()->prepare(
+            "INSERT INTO lieu (nom, statut, adresse, description, conseil, prix, horaires, id_ville, id_proposeur)
+             VALUES (:nom, 'pepite', :adresse, :description, :conseil, :prix, :horaires, :id_ville, :id_proposeur)"
+        );
+        $requete->execute([
+            'nom'          => $pepite['nom'],
+            'adresse'      => $pepite['adresse'],
+            'description'  => $pepite['description'] ?: null, // champ vide -> NULL dans la base
+            'conseil'      => $pepite['conseil'] ?: null,
+            'prix'         => $pepite['prix'] ?: null,
+            'horaires'     => $pepite['horaires'] ?: null,
+            'id_ville'     => (int) $pepite['id_ville'],
+            'id_proposeur' => $idProposeur,
+        ]);
+
+        return (int) db()->lastInsertId();
+    }
+
+    // Relie un lieu à un type (Manger, Voir, Faire, Sortir)
+    public function ajouterType(int $idLieu, int $idType): void
+    {
+        $requete = db()->prepare('INSERT INTO lieu_type (id_lieu, id_type) VALUES (:id_lieu, :id_type)');
+        $requete->execute(['id_lieu' => $idLieu, 'id_type' => $idType]);
+    }
+
+    // Ajoute une photo à un lieu (le fichier est déjà copié dans public/uploads)
+    public function ajouterPhoto(int $idLieu, string $chemin, int $idUtilisateur): void
+    {
+        $requete = db()->prepare(
+            'INSERT INTO photo_lieu (chemin, id_lieu, id_utilisateur) VALUES (:chemin, :id_lieu, :id_utilisateur)'
+        );
+        $requete->execute(['chemin' => $chemin, 'id_lieu' => $idLieu, 'id_utilisateur' => $idUtilisateur]);
+    }
+
+    /**
+     * Onglet "Propositions" de la page profil : les lieux proposés par un membre,
+     * quelle que soit la décision (en_attente/valide/refuse).
+     *
+     * NOTE : la table `lieu` n'a pas de colonne "date de proposition" — seulement
+     * date_decision (NULL tant qu'en attente). Pas de date affichable pour une
+     * proposition encore en attente avec le schéma actuel.
+     */
+    public function listerProposees(int $idProposeur): array
+    {
+        $requete = db()->prepare(
+            'SELECT
+                l.id_lieu,
+                l.nom,
+                l.decision,
+                l.motif,
+                l.date_decision,
+                v.nom AS ville,
+                (
+                    SELECT p.chemin
+                    FROM photo_lieu p
+                    WHERE p.id_lieu = l.id_lieu AND p.visible = TRUE
+                    ORDER BY p.ordre
+                    LIMIT 1
+                ) AS photo
+             FROM lieu l
+             INNER JOIN ville v ON v.id_ville = l.id_ville
+             WHERE l.id_proposeur = :id_proposeur
+             ORDER BY COALESCE(l.date_decision, \'9999-12-31\') DESC'
+        );
+        $requete->execute(['id_proposeur' => $idProposeur]);
+
+        return $requete->fetchAll();
+    }
+
+    /**
+     * Nombre de pépites VALIDÉES proposées par ce membre (statut = pépite ET décision
+     * d'un modérateur = validée) : la base du calcul du badge de contribution (voir
+     * calculerBadge() dans outils.php). Une proposition en attente, refusée, ou un lieu
+     * célèbre ajouté par l'équipe, ne compte jamais.
+     */
+    public function compterPepitesValidees(int $idUtilisateur): int
+    {
+        $requete = db()->prepare(
+            "SELECT COUNT(*) AS nombre
+               FROM lieu
+              WHERE id_proposeur = :id_proposeur
+                AND statut = 'pepite'
+                AND decision = 'valide'"
+        );
+        $requete->execute(['id_proposeur' => $idUtilisateur]);
+
+        return (int) $requete->fetch()['nombre'];
     }
 }

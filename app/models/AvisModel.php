@@ -1,9 +1,11 @@
-
 <?php
 /**
  * MODELE des avis sur les lieux.
  *
- * Toutes les requetes SQL relatives aux avis sont centralisees ici.
+ * Toutes les requetes SQL relatives aux avis sont centralisees ici. Fusionne le
+ * AvisModel minimal de main (listerDeUtilisateur, onglet "Avis" de la page profil)
+ * avec celui, plus complet, de cette PR (dépôt d'un avis avec ses photos) — comme
+ * annoncé par le commentaire laissé sur main, un seul fichier plutôt que deux.
  */
 class AvisModel
 {
@@ -118,5 +120,29 @@ class AvisModel
 
             throw $exception;
         }
+    }
+
+    /** Les avis laissés par un utilisateur, les plus récents d'abord (onglet "Avis" de Mon profil). */
+    public function listerDeUtilisateur(int $idUtilisateur): array
+    {
+        $requete = db()->prepare(
+            'SELECT
+                e.note,
+                e.commentaire,
+                e.date_visite,
+                e.date_avis,
+                e.reponse,
+                l.id_lieu,
+                l.nom AS lieu,
+                v.nom AS ville
+             FROM evalue e
+             INNER JOIN lieu l ON l.id_lieu = e.id_lieu
+             INNER JOIN ville v ON v.id_ville = l.id_ville
+             WHERE e.id_utilisateur = :id_utilisateur
+             ORDER BY e.date_avis DESC'
+        );
+        $requete->execute(['id_utilisateur' => $idUtilisateur]);
+
+        return $requete->fetchAll();
     }
 }

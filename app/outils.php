@@ -2,12 +2,13 @@
 /**
  * OUTILS — petites fonctions utilisables partout dans le projet.
  *
- * Ce fichier est chargé une seule fois, par public/index.php. Il est rangé en 5 parties :
+ * Ce fichier est chargé une seule fois, par public/index.php. Il est rangé en 6 parties :
  *   1. Affichage sécurisé        : e()
  *   2. Base de données           : db()
  *   3. Session et connexion      : demarrerSession(), connecter(), deconnecter(), utilisateurConnecte()
  *   4. Protection des formulaires : jetonCsrf(), champCsrf(), verifierCsrf()
- *   5. Messages et pages         : ajouterMessage(), lireMessages(), rendreVue(), afficherErreur()
+ *   5. Badge de contribution     : calculerBadge()
+ *   6. Messages et pages         : ajouterMessage(), lireMessages(), rendreVue(), afficherErreur()
  */
 
 
@@ -88,8 +89,25 @@ function demarrerSession(): void
 
     // Refuse un identifiant de session inventé par un attaquant (fixation de session).
     ini_set('session.use_strict_mode', '1');
+    // Durée de vie des données de session sur le SERVEUR (différent du cookie envoyé au
+    // navigateur) : 7200 secondes = 2h. Écrit ici pour ne pas dépendre du php.ini de
+    // chaque membre. Si tu changes cette valeur pour un test, change aussi celle un peu
+    // plus bas (la comparaison avec "derniere_activite").
+    ini_set('session.gc_maxlifetime', '7200');
 
     session_start();
+
+    // Déconnexion automatique après 7200 secondes (2h) sans la moindre page visitée,
+    // même si l'onglet est resté ouvert (le cookie, lui, resterait valable plus longtemps).
+    if (
+        isset($_SESSION['id_utilisateur'], $_SESSION['derniere_activite'])
+        && (time() - $_SESSION['derniere_activite']) > 7200
+    ) {
+        deconnecter();
+        ajouterMessage('erreur', ConnexionRequest::SESSION_EXPIREE);
+    }
+
+    $_SESSION['derniere_activite'] = time();
 }
 
 /**
@@ -176,25 +194,76 @@ function champCsrf(): string
 }
 
 /**
- * Vérifie le jeton reçu avec le formulaire. S'il est absent ou faux : page 403 et arrêt.
- * Appelée automatiquement par Request (formulaires) et par Controller::exigerPost().
+ * Le jeton reçu avec le formulaire est-il le bon ?
+ *
+ * is_string() refuse un jeton envoyé sous forme de tableau (jeton_csrf[]=x) : sans ce
+ * test, hash_equals() recevrait un tableau et PHP déclencherait une erreur fatale au
+ * lieu d'un simple "faux".
  *
  * hash_equals compare en "temps constant" : un == classique s'arrête au premier
  * caractère différent, et un attaquant pourrait chronométrer les réponses pour deviner
  * le jeton caractère par caractère.
  */
-function verifierCsrf(): void
+function jetonCsrfValide(): bool
 {
     $jetonRecu = $_POST['jeton_csrf'] ?? '';
 
-    if (!is_string($jetonRecu) || !hash_equals(jetonCsrf(), $jetonRecu)) {
+    return is_string($jetonRecu) && hash_equals(jetonCsrf(), $jetonRecu);
+}
+
+/**
+ * Vérifie le jeton reçu avec le formulaire. S'il est absent ou faux : page 403 et arrêt.
+ * Appelée par Controller::exigerPost() (actions sans formulaire à valider, ex. supprimer).
+ * Les formulaires (classe Request) utilisent désormais jetonCsrfValide() directement :
+ * voir app/Request.php, qui réaffiche le formulaire au lieu d'une page 403 brute.
+ */
+function verifierCsrf(): void
+{
+    if (!jetonCsrfValide()) {
         afficherErreur(403, 'Formulaire expiré ou invalide. Rechargez la page et recommencez.');
     }
 }
 
+/** La route existe-t-elle dans app/routes.php ? Lit le fichier une seule fois. */
+function routeExiste(string $route): bool
+{
+    static $routes = null;
+
+    if ($routes === null) {
+        $routes = require __DIR__ . '/routes.php';
+    }
+
+    return isset($routes[$route]);
+}
+
 
 // ===========================================================================
-//  5. MESSAGES ET PAGES
+//  5. BADGE DE CONTRIBUTION (PÉPITES VALIDÉES)
+// ===========================================================================
+
+/**
+ * Transforme un nombre de pépites validées en palier de badge (voir
+ * app/views/pages/cgu.php, rubrique "Proposer une pépite" : Bronze, Argent, Or,
+ * Diamant). Même 0 pépite validée reste au palier Bronze (plancher) : il n'y a
+ * jamais d'absence de badge pour un membre/commerçant.
+ *
+ * @return array{niveau: string, nb: int}
+ */
+function calculerBadge(int $nbPepitesValidees): array
+{
+    $niveau = match (true) {
+        $nbPepitesValidees >= 76 => 'diamant', // 76 et plus
+        $nbPepitesValidees >= 31 => 'or',      // 31 à 75
+        $nbPepitesValidees >= 11 => 'argent',  // 11 à 30
+        default                  => 'bronze',  // 10 et moins (plancher, y compris 0)
+    };
+
+    return ['niveau' => $niveau, 'nb' => $nbPepitesValidees];
+}
+
+
+// ===========================================================================
+//  6. MESSAGES ET PAGES
 // ===========================================================================
 
 /**
@@ -224,8 +293,10 @@ function lireMessages(): array
  * @param array       $donnees Variables données à la vue : ['questions' => …] crée $questions
  * @param string|null $titre   Texte de l'onglet du navigateur ("Discountry - FAQ")
  * @param string|null $css     Nom d'un fichier de public/css/pages/, sans ".css" (ex. "faq")
+ * @param string|null $theme   'sombre' pour le thème sombre (classe body.theme-sombre), ou null
+ * @param string|null $polices URL Google Fonts supplémentaire pour cette page, ou null
  */
-function rendreVue(string $vue, array $donnees = [], ?string $titre = null, ?string $css = null): void
+function rendreVue(string $vue, array $donnees = [], ?string $titre = null, ?string $css = null, ?string $theme = null, ?string $polices = null): void
 {
     // extract() transforme chaque clé du tableau en variable : ['questions' => …] -> $questions.
     // EXTR_SKIP : une donnée ne peut pas écraser une variable déjà présente ($vue, $titre…).
@@ -234,6 +305,14 @@ function rendreVue(string $vue, array $donnees = [], ?string $titre = null, ?str
     // Variables utilisées par le gabarit (header.php).
     $messages = lireMessages();
     $utilisateur = utilisateurConnecte();
+
+    // Badge affiché dans le menu déroulant de la nav, sur TOUTE page (voir
+    // header.php) : calculé ici, une seule fois par page, pour ne jamais refaire
+    // cette requête plusieurs fois au cours du même affichage. Ne modifie pas le
+    // tableau mis en cache par utilisateurConnecte() (copie locale).
+    if ($utilisateur !== null) {
+        $utilisateur['badge'] = calculerBadge((new LieuModel())->compterPepitesValidees((int) $utilisateur['id_utilisateur']));
+    }
 
     require __DIR__ . '/views/layout/header.php';
     require __DIR__ . '/views/' . $vue . '.php';
