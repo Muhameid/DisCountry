@@ -52,6 +52,12 @@ $routes = [
     // --- Backoffice étiquettes (Cédric) ----------------------------------------
     'admin/etiquettes'            => ['EtiquetteController', 'adminListe'],
     'admin/etiquettes/supprimer'  => ['EtiquetteController', 'adminSupprimer'], // formulaire POST
+
+    // --- Backoffice lieux célèbres (Cédric) ------------------------------------
+    'admin/lieux'           => ['LieuAdminController', 'adminListe'],
+    'admin/lieux/ajouter'   => ['LieuAdminController', 'adminAjouter'],
+    'admin/lieux/modifier'  => ['LieuAdminController', 'adminModifier'],
+    'admin/lieux/activer'   => ['LieuAdminController', 'adminActiver'], // formulaire POST
 ];
 
 // --- Route de test, en local UNIQUEMENT ------------------------------------------
