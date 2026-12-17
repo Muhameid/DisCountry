@@ -40,6 +40,47 @@ if (boutonMenu && menuPrincipal) {
     });
 }
 
+// Menu déroulant du compte dans la nav (avatar + pseudo + chevron) : Mon profil,
+// Backoffice (si modérateur/admin), Déconnexion. Se ferme au clic sur le
+// déclencheur, au clic en dehors, et à la touche Échap.
+const navDeclencheur = document.getElementById('nav-declencheur');
+const navMenu = document.getElementById('nav-menu');
+
+if (navDeclencheur && navMenu) {
+    const fermerNavMenu = () => {
+        navMenu.hidden = true;
+        navDeclencheur.setAttribute('aria-expanded', 'false');
+    };
+
+    navDeclencheur.addEventListener('click', () => {
+        const dejaOuvert = navDeclencheur.getAttribute('aria-expanded') === 'true';
+
+        if (dejaOuvert) {
+            fermerNavMenu();
+        } else {
+            navMenu.hidden = false;
+            navDeclencheur.setAttribute('aria-expanded', 'true');
+        }
+    });
+
+    document.addEventListener('click', (evenement) => {
+        if (
+            !navMenu.hidden
+            && !navMenu.contains(evenement.target)
+            && !navDeclencheur.contains(evenement.target)
+        ) {
+            fermerNavMenu();
+        }
+    });
+
+    document.addEventListener('keydown', (evenement) => {
+        if (evenement.key === 'Escape' && !navMenu.hidden) {
+            fermerNavMenu();
+            navDeclencheur.focus();
+        }
+    });
+}
+
 // Popups de messages flash (succès/erreur) : disparaissent seules après quelques
 // secondes, décalées pour ne pas s'empiler pile au même instant s'il y en a plusieurs.
 document.querySelectorAll('.message-flash').forEach((message, position) => {

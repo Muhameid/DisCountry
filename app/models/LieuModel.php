@@ -207,4 +207,24 @@ class LieuModel
 
         return $requete->fetchAll();
     }
+
+    /**
+     * Nombre de pépites VALIDÉES proposées par ce membre (statut = pépite ET décision
+     * d'un modérateur = validée) : la base du calcul du badge de contribution (voir
+     * calculerBadge() dans outils.php). Une proposition en attente, refusée, ou un lieu
+     * célèbre ajouté par l'équipe, ne compte jamais.
+     */
+    public function compterPepitesValidees(int $idUtilisateur): int
+    {
+        $requete = db()->prepare(
+            "SELECT COUNT(*) AS nombre
+               FROM lieu
+              WHERE id_proposeur = :id_proposeur
+                AND statut = 'pepite'
+                AND decision = 'valide'"
+        );
+        $requete->execute(['id_proposeur' => $idUtilisateur]);
+
+        return (int) $requete->fetch()['nombre'];
+    }
 }
