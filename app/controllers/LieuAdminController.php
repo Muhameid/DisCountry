@@ -30,7 +30,7 @@ class LieuAdminController extends Controller
             'request'         => $request,
             'lieu'            => null, // ajout : pas de valeurs de départ
             'typesEnBase'     => [],
-            'villes'          => (new VilleModel())->listerPubliees(),
+            'villes'          => $this->toutesLesVilles(),
             'types'           => (new TypeLieuModel())->lister(),
         ], titre: 'Ajouter un lieu célèbre', css: 'proposer');
     }
@@ -66,9 +66,18 @@ class LieuAdminController extends Controller
             'request'         => $request,
             'lieu'            => $lieu, // valeurs de départ = celles en base
             'typesEnBase'     => $modele->listerIdTypes($id),
-            'villes'          => (new VilleModel())->listerPubliees(),
+            'villes'          => $this->toutesLesVilles(),
             'types'           => (new TypeLieuModel())->lister(),
         ], titre: 'Modifier un lieu', css: 'proposer');
+    }
+
+    // Toutes les villes publiées pour la liste du formulaire.
+    // listerPubliees() est paginée pour la page "Les villes" (Timothy) : on lui
+    // demande donc toutes les villes d'un coup, comme dans Proposer une pépite.
+    private function toutesLesVilles(): array
+    {
+        $villeModele = new VilleModel();
+        return $villeModele->listerPubliees($villeModele->compterPubliees(), 0);
     }
 
     // Désactiver un lieu actif, ou réactiver un lieu désactivé
