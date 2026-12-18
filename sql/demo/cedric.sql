@@ -28,11 +28,12 @@ SET @sortir = (SELECT id_type FROM type_lieu WHERE libelle = 'Sortir');
 -- PARIS
 -- =====================================================================
 
-INSERT INTO ville (nom, code_insee, description, publiee, latitude, longitude, id_region) VALUES
+INSERT INTO ville (nom, code_insee, description, statut, latitude, longitude, id_region, id_createur) VALUES
   ('Paris', '75056',
    'La capitale, ses grands monuments et ses quartiers qui ont chacun leur ambiance. Entre deux incontournables, il reste plein d''adresses que les Parisiens gardent pour eux.',
-   TRUE, 48.856600, 2.352200,
-   (SELECT id_region FROM region WHERE nom = 'Île-de-France'));
+   'publiee', 48.856600, 2.352200,
+   (SELECT id_region FROM region WHERE nom = 'Île-de-France'),
+   (SELECT id_utilisateur FROM utilisateur WHERE pseudo = 'admin_demo'));
 SET @paris = LAST_INSERT_ID(); -- l'id de la ville qu'on vient de créer
 
 INSERT INTO photo_ville (chemin, legende, id_ville) VALUES
@@ -172,11 +173,12 @@ INSERT INTO photo_lieu (chemin, id_lieu, id_utilisateur) VALUES ('img/demo/paris
 -- LYON
 -- =====================================================================
 
-INSERT INTO ville (nom, code_insee, description, publiee, latitude, longitude, id_region) VALUES
+INSERT INTO ville (nom, code_insee, description, statut, latitude, longitude, id_region, id_createur) VALUES
   ('Lyon', '69123',
    'La ville des bouchons et des traboules, entre Rhône et Saône. On la découvre à pied, des pentes de la Croix-Rousse jusqu''à la colline de Fourvière.',
-   TRUE, 45.764000, 4.835700,
-   (SELECT id_region FROM region WHERE nom = 'Auvergne-Rhône-Alpes'));
+   'publiee', 45.764000, 4.835700,
+   (SELECT id_region FROM region WHERE nom = 'Auvergne-Rhône-Alpes'),
+   (SELECT id_utilisateur FROM utilisateur WHERE pseudo = 'admin_demo'));
 SET @lyon = LAST_INSERT_ID();
 
 INSERT INTO photo_ville (chemin, legende, id_ville) VALUES
