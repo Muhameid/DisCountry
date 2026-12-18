@@ -32,14 +32,16 @@ CREATE TABLE region (
 ) ENGINE = InnoDB;
 
 CREATE TABLE ville (
-  id_ville     INT AUTO_INCREMENT PRIMARY KEY,
-  nom          VARCHAR(100) NOT NULL,
-  code_insee   CHAR(5) NOT NULL UNIQUE,      -- identifiant officiel : distingue deux villes de même nom
-  description  TEXT NULL,
-  publiee      BOOLEAN NOT NULL DEFAULT FALSE, -- invisible tant que l'admin ne l'a pas complétée (spec §2.4)
-  latitude     DECIMAL(9,6) NULL,            -- centre de la ville : où se place la carte à l'ouverture
-  longitude    DECIMAL(9,6) NULL,
-  id_region    INT NOT NULL,
+  id_ville       INT AUTO_INCREMENT PRIMARY KEY,
+  nom            VARCHAR(100) NOT NULL,
+  code_insee     CHAR(5) NOT NULL UNIQUE,      -- identifiant officiel : distingue deux villes de même nom
+  description    TEXT NULL,
+  statut         VARCHAR(12) NOT NULL DEFAULT 'brouillon', -- 'brouillon' tant que l'admin ne l'a pas complétée (spec §2.4) ; 'desactivee' = retirée sans suppression
+  latitude       DECIMAL(9,6) NULL,            -- centre de la ville : où se place la carte à l'ouverture
+  longitude      DECIMAL(9,6) NULL,
+  id_region      INT NOT NULL,
+  id_createur    INT NOT NULL,
+  date_creation  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   -- RESTRICT : on ne peut pas supprimer une région qui contient encore des villes.
   FOREIGN KEY (id_region) REFERENCES region(id_region) ON DELETE RESTRICT,
   -- Même règle que pour lieu : les deux coordonnées ou aucune (voir le piège du NULL plus bas).
@@ -47,7 +49,10 @@ CREATE TABLE ville (
     (latitude IS NULL AND longitude IS NULL)
     OR (latitude IS NOT NULL AND longitude IS NOT NULL
         AND latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180)
-  )
+  ),
+  CONSTRAINT chk_ville_statut CHECK (statut IN ('brouillon', 'publiee', 'desactivee'))
+  -- Pas de FOREIGN KEY sur id_createur ici : la table utilisateur n'existe pas encore
+  -- a ce stade du script. Ajoutee plus bas, juste apres CREATE TABLE utilisateur.
 ) ENGINE = InnoDB;
 
 CREATE TABLE photo_ville (
@@ -122,6 +127,11 @@ CREATE TABLE utilisateur (
     OR (jeton_reinit_hash IS NOT NULL AND jeton_reinit_expire_le IS NOT NULL)
   )
 ) ENGINE = InnoDB;
+
+-- id_createur de ville ne peut referencer utilisateur qu'a partir d'ici :
+-- la table n'existait pas encore au moment du CREATE TABLE ville plus haut.
+ALTER TABLE ville
+  ADD CONSTRAINT fk_ville_createur FOREIGN KEY (id_createur) REFERENCES utilisateur(id_utilisateur);
 
 
 -- =====================================================================
