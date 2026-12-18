@@ -1,4 +1,5 @@
 <?php /* Lieux dans le backoffice. Reçoit : $lieux (LieuAdminController::adminListe). */ ?>
+<div class="page-admin">
 <h1>Lieux</h1>
 
 <p><a href="?route=admin/lieux/ajouter" class="bouton">+ Ajouter un lieu célèbre</a></p>
@@ -42,3 +43,4 @@
         </tbody>
     </table>
 <?php endif; ?>
+</div>

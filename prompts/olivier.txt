@@ -4,3 +4,4 @@
 2026-12-14 : Créer la vue de modération des propositions avec affichage des informations des lieux, des photos et des formulaires de validation et de refus.
 2026-12-14 : Ajouter les routes de modération, le lien réservé aux modérateurs et administrateurs dans la navigation ainsi que le CSS responsive.
 2026-12-14 : Vérifier le fonctionnement de la modération, les droits d'accès, les jetons CSRF, la validation des données et la prévention du traitement multiple d'une même proposition.
+2026-12-16 : conception du journal de moderation en lecture seule, avec controle du role administrateur, filtre par date et requetes SQL preparees.

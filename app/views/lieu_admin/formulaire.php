@@ -8,6 +8,8 @@ $depart = fn(string $champ) => $lieu[$champ] ?? '';
 // Cases à cocher : ce que l'admin vient d'envoyer, sinon les types en base
 $typesCoches = $request->estEnvoyee() ? (array) ($request->donnees()['types'] ?? []) : $typesEnBase;
 ?>
+<div class="page-proposer">
+<div class="prop-verre prop-panneau">
 <h1><?= e($titreFormulaire) ?></h1>
 
 <form method="post" action="?route=<?= e($action) ?>" class="formulaire">
@@ -110,3 +112,5 @@ $typesCoches = $request->estEnvoyee() ? (array) ($request->donnees()['types'] ??
     <button type="submit" class="bouton">Enregistrer</button>
     <a href="?route=admin/lieux">Annuler</a>
 </form>
+</div>
+</div>

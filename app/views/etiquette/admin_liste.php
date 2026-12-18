@@ -1,4 +1,5 @@
 <?php /* Étiquettes dans le backoffice. Reçoit : $etiquettes et $request (EtiquetteController::adminListe). */ ?>
+<div class="page-admin">
 <h1>Étiquettes</h1>
 
 <form method="post" action="?route=admin/etiquettes" class="formulaire">
@@ -41,3 +42,4 @@
         </tbody>
     </table>
 <?php endif; ?>
+</div>

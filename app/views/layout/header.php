@@ -1,18 +1,19 @@
+
 <?php
 /**
  * GABARIT — haut de toutes les pages. Ne pas modifier pour une seule page.
  *
  * Variables fournies par rendreVue() (app/outils.php) :
- *   $titre       texte de l'onglet (ou null)
- *   $css         nom du fichier CSS propre à la page (ou null)
- *   $theme       'verre' pour le thème verre (classe body.theme-verre), ou null
- *   $polices     URL Google Fonts supplémentaire pour cette page, ou null
- *   $messages    messages à afficher une fois ("Question ajoutée.")
- *   $utilisateur l'utilisateur connecté, ou null pour un visiteur
  *
- * Les chemins "css/…", "img/…", "js/…" sont relatifs à public/ : comme TOUTES les pages
- * passent par public/index.php, ils fonctionnent partout, quel que soit le nom du
- * dossier d'installation.
+ * @var string|null $titre       Texte de l'onglet (ou null).
+ * @var string|null $css         Nom du fichier CSS propre à la page (ou null).
+ * @var string|null $theme       'verre' pour le thème verre, ou null.
+ * @var string|null $polices     URL Google Fonts supplémentaire (ou null).
+ * @var array $messages          Messages flash à afficher une fois.
+ * @var array|null $utilisateur  Utilisateur connecté, ou null pour un visiteur.
+ *
+ * Les chemins "css/…", "img/…", "js/…" sont relatifs à public/.
+ * Toutes les pages passent par public/index.php.
  */
 ?>
 <!DOCTYPE html>
@@ -20,22 +21,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>Discountry<?= $titre !== null ? ' - ' . e($titre) : '' ?></title>
+
     <link rel="icon" href="img/logos/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" href="img/logos/favicon-32.png">
     <link rel="apple-touch-icon" href="img/logos/apple-touch-icon.png">
+
     <!-- Polices de la charte. Sans connexion Internet, les polices de secours de style.css prennent le relais. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
+
     <?php if ($polices !== null): ?>
         <link rel="stylesheet" href="<?= e($polices) ?>">
     <?php endif; ?>
+
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/menu.css">
+
     <?php if ($css !== null): ?>
         <link rel="stylesheet" href="css/pages/<?= e($css) ?>.css">
     <?php endif; ?>
 </head>
+
 <body<?php if ($theme === 'verre'): ?> class="theme-verre"<?php endif; ?>>
 
 <?php
@@ -75,11 +84,12 @@ $avatarNav = static function (array $utilisateur): string {
 ?>
 <header class="entete">
     <div class="entete-contenu">
+
         <a href="?route=accueil" class="logo" aria-label="Discountry, accueil">
             <img src="img/logos/discountry-logo-nav.png" alt="Discountry">
         </a>
 
-        <!-- Bouton burger de Maëlle : visible seulement sur téléphone (voir css/menu.css et js/app.js) -->
+        <!-- Bouton burger : visible seulement sur téléphone (voir css/menu.css et js/app.js) -->
         <button
             class="bouton-menu"
             type="button"
@@ -93,9 +103,13 @@ $avatarNav = static function (array $utilisateur): string {
         </button>
 
         <nav class="menu-principal" id="menu-principal">
+
             <a href="?route=accueil"<?php if ($routeActuelle === 'accueil'): ?> aria-current="page"<?php endif; ?>>Accueil</a>
+
             <a href="?route=villes"<?php if ($routeActuelle === 'villes'): ?> aria-current="page"<?php endif; ?>>Villes</a>
+
             <a href="?route=lieux"<?php if ($routeActuelle === 'lieux'): ?> aria-current="page"<?php endif; ?>>Lieux</a>
+
             <?php if ($utilisateur !== null): ?>
                 <a href="?route=proposer"<?php if ($routeActuelle === 'proposer'): ?> aria-current="page"<?php endif; ?>>Proposer une pépite</a>
             <?php endif; ?>
@@ -138,6 +152,11 @@ $avatarNav = static function (array $utilisateur): string {
                             <a href="?route=admin/faq" role="menuitem">Backoffice</a>
                             <a href="?route=moderation/propositions" role="menuitem"<?php if ($routeActuelle === 'moderation/propositions'): ?> aria-current="page"<?php endif; ?>>Modération</a>
                         <?php endif; ?>
+                        <?php // Journal de modération : exigerRole('admin') uniquement sur le contrôleur,
+                              // pas 'moderateur' (même règle que Backoffice/Modération : ce if n'est que cosmétique). ?>
+                        <?php if ($utilisateur['code_role'] === 'admin'): ?>
+                            <a href="?route=admin/journal" role="menuitem"<?php if ($routeActuelle === 'admin/journal'): ?> aria-current="page"<?php endif; ?>>Journal de modération</a>
+                        <?php endif; ?>
 
                         <div class="nav-sep"></div>
 
@@ -152,17 +171,23 @@ $avatarNav = static function (array $utilisateur): string {
                     </div>
                 </div>
             <?php else: ?>
+
                 <a href="?route=connexion"<?php if ($routeActuelle === 'connexion'): ?> aria-current="page"<?php endif; ?>>Connexion</a>
+
             <?php endif; ?>
+
         </nav>
     </div>
 </header>
 
 <main class="conteneur">
+
     <?php if ($messages !== []): ?>
         <div class="messages-flash" role="status" aria-live="polite">
             <?php foreach ($messages as $message): ?>
-                <p class="message-flash message-flash-<?= e($message['type']) ?>"><?= e($message['texte']) ?></p>
+                <p class="message-flash message-flash-<?= e($message['type']) ?>">
+                    <?= e($message['texte']) ?>
+                </p>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>

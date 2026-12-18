@@ -537,6 +537,19 @@ input[type="submit"]:hover {
 /* -------------------------------------------------------------------------
    10. Tableau d'administration (backoffice)
    ------------------------------------------------------------------------- */
+
+/* theme: 'verre' (sur chaque page du backoffice) retire la largeur max de
+   main.conteneur, pour le même pied de page clair que le reste du site —
+   mais ça suppose que la page a son propre conteneur centré, sinon le
+   contenu s'étale sur tout l'écran (voir .page-accueil, .page-lieu...).
+   Conteneur générique partagé par toutes les pages du backoffice qui n'ont
+   pas déjà le leur (FAQ, Étiquettes, Lieux - liste, Modération, Journal). */
+.page-admin {
+    max-width: var(--largeur-max-page);
+    margin: 0 auto;
+    padding: 28px var(--espacement) 48px;
+}
+
 .table-admin {
     width: 100%;
     border-collapse: collapse;

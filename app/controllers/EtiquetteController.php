@@ -15,7 +15,7 @@ class EtiquetteController extends Controller
 
         $etiquettes = (new EtiquetteModel())->lister();
         $this->afficher('etiquette/admin_liste', ['etiquettes' => $etiquettes, 'request' => $request],
-            titre: 'Étiquettes - Backoffice');
+            titre: 'Étiquettes - Backoffice', theme: 'verre');
     }
 
     public function adminSupprimer(): void

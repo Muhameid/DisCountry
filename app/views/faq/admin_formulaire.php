@@ -7,6 +7,7 @@
  *   $faq              les valeurs de départ (vides pour un ajout, celles en base pour une modification)
  */
 ?>
+<div class="page-admin">
 <h1><?= e($titreFormulaire) ?></h1>
 
 <form method="post" action="?route=<?= e($action) ?>" class="formulaire">
@@ -41,3 +42,4 @@
     <button type="submit" class="bouton">Enregistrer</button>
     <a href="?route=admin/faq" class="bouton bouton-secondaire">Annuler</a>
 </form>
+</div>
