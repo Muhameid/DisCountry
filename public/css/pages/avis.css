@@ -1,0 +1,124 @@
+
+/* =========================================================================
+   FORMULAIRE DE DEPOT D'UN AVIS
+   ========================================================================= */
+
+.formulaire-avis {
+    max-width: 750px;
+    margin: 0 auto 2rem;
+    padding: 1.5rem;
+    background-color: var(--couleur-blanc);
+    border-radius: var(--rayon-coins);
+}
+
+.formulaire-avis h1 {
+    margin-top: 0;
+}
+
+.avis-nom-lieu {
+    margin-bottom: 0.5rem;
+}
+
+.form-avis {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.champ-avis {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.champ-avis label {
+    font-weight: 700;
+}
+
+.champ-avis input,
+.champ-avis select,
+.champ-avis textarea {
+    width: 100%;
+    padding: 0.8rem;
+    border: 1px solid #ccc;
+    border-radius: var(--rayon-coins);
+    font: inherit;
+    background-color: white;
+}
+
+.champ-avis textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.champ-avis input:focus,
+.champ-avis select:focus,
+.champ-avis textarea:focus {
+    outline: 2px solid var(--couleur-teal);
+    outline-offset: 2px;
+}
+
+.champ-avis [aria-invalid="true"] {
+    border-color: #b42318;
+}
+
+.erreur-champ {
+    margin: 0;
+    color: #b42318;
+    font-size: 0.9rem;
+}
+
+.actions-formulaire-avis {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.bouton-avis {
+    display: inline-block;
+    padding: 0.8rem 1.3rem;
+    border: none;
+    border-radius: var(--rayon-coins);
+    background-color: var(--couleur-teal);
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.bouton-avis:hover {
+    opacity: 0.85;
+}
+
+.annuler-avis {
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .formulaire-avis {
+        padding: 1rem;
+    }
+
+    .actions-formulaire-avis {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .actions-formulaire-avis > * {
+        text-align: center;
+    }
+}
+
+.champ-avis input[type="file"] {
+    padding: 0.6rem;
+    background-color: white;
+}
+
+.champ-avis small {
+    color: #666;
+    font-size: 0.9rem;
+}

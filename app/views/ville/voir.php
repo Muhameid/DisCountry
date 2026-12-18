@@ -7,15 +7,21 @@
  * @var array $ville
  * @var array $photos
  * @var array $quartiers
- * @var array $celebres
- * @var array $pepites
+ * @var array  $celebres      apercu : 8 lieux celebres maximum
+ * @var array  $pepites       apercu : 8 pepites maximum
+ * @var array  $totaux        ['celebre' => 12, 'pepite' => 5] : nombre total de lieux
+ * @var string $lienVoirTout  '?route=lieux&ville=Lyon' (page Lieux d'Olivier)
  */
 
 // Les deux sections de lieux, affichees avec le meme code (boucle plus bas).
 $sections = [
-    'Lieux célèbres' => $celebres,
-    'Pépites'        => $pepites,
+    ['titre' => 'Lieux célèbres', 'lieux' => $celebres, 'total' => $totaux['celebre']],
+    ['titre' => 'Pépites',        'lieux' => $pepites,  'total' => $totaux['pepite']],
 ];
+
+// Quartiers : on en montre 10, les autres sont dans un bloc "+ N autres" a deplier.
+$quartiersVisibles = array_slice($quartiers, 0, 10);
+$quartiersCaches = array_slice($quartiers, 10);
 ?>
 <div class="page-villes">
 <div class="vl-contenu">
@@ -48,8 +54,8 @@ $sections = [
                 <?php endif; ?>
 
                 <p class="vl-chiffres">
-                    <span><?= count($celebres) ?> célèbres</span>
-                    <span><?= count($pepites) ?> pépites</span>
+                    <span><?= $totaux['celebre'] ?> célèbres</span>
+                    <span><?= $totaux['pepite'] ?> pépites</span>
                     <span><?= count($quartiers) ?> quartiers</span>
                 </p>
             </div>
@@ -72,19 +78,41 @@ $sections = [
 
     <?php if (!empty($quartiers)): ?>
         <section class="vl-bloc">
-            <h2>Les quartiers</h2>
+            <h2>Les quartiers <span class="vl-total">(<?= count($quartiers) ?>)</span></h2>
+
             <ul class="vl-quartiers">
-                <?php foreach ($quartiers as $quartier): ?>
+                <?php foreach ($quartiersVisibles as $quartier): ?>
                     <li><?= e($quartier['nom']) ?></li>
                 <?php endforeach; ?>
             </ul>
+
+            <?php if (!empty($quartiersCaches)): ?>
+                <!-- <details> : bloc a deplier, sans JavaScript.
+                     Utile pour une grande ville (Paris a 20 arrondissements). -->
+                <details class="vl-plus-quartiers">
+                    <summary>+ <?= count($quartiersCaches) ?> autres quartiers</summary>
+                    <ul class="vl-quartiers">
+                        <?php foreach ($quartiersCaches as $quartier): ?>
+                            <li><?= e($quartier['nom']) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </details>
+            <?php endif; ?>
         </section>
     <?php endif; ?>
 
-    <?php foreach ($sections as $titreSection => $lieux): ?>
+    <?php foreach ($sections as $section): ?>
+        <?php $lieux = $section['lieux']; ?>
 
         <section class="vl-bloc">
-            <h2><?= e($titreSection) ?></h2>
+            <div class="vl-bloc-entete">
+                <h2><?= e($section['titre']) ?> <span class="vl-total">(<?= (int) $section['total'] ?>)</span></h2>
+
+                <?php if ($section['total'] > 0): ?>
+                    <!-- Lien vers la page Lieux (Olivier), filtree sur la ville -->
+                    <a class="vl-voir-tout" href="<?= e($lienVoirTout) ?>">Voir tout &rarr;</a>
+                <?php endif; ?>
+            </div>
 
             <?php if (empty($lieux)): ?>
                 <p class="vl-absence">Aucun lieu dans cette catégorie pour le moment.</p>
@@ -128,12 +156,18 @@ $sections = [
 
                                 <h3><?= e($lieu['nom']) ?></h3>
 
-                                <p class="vl-infos">
-                                    <?= e($lieu['types']) ?>
-                                    <?php if ($lieu['quartier'] !== null): ?>
-                                        · <?= e($lieu['quartier']) ?>
-                                    <?php endif; ?>
-                                </p>
+                                <?php if (!empty($lieu['types'])): ?>
+                                    <!-- Un badge par type : Manger, Voir, Faire, Sortir -->
+                                    <p class="vl-types">
+                                        <?php foreach ($lieu['types'] as $type): ?>
+                                            <span class="vl-type vl-type-<?= e(strtolower($type)) ?>"><?= e($type) ?></span>
+                                        <?php endforeach; ?>
+                                    </p>
+                                <?php endif; ?>
+
+                                <?php if ($lieu['quartier'] !== null): ?>
+                                    <p class="vl-infos"><?= e($lieu['quartier']) ?></p>
+                                <?php endif; ?>
 
                                 <p class="vl-infos">
                                     <?php if ($lieu['moyenne'] !== null): ?>

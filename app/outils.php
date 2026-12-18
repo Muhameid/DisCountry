@@ -2,12 +2,13 @@
 /**
  * OUTILS — petites fonctions utilisables partout dans le projet.
  *
- * Ce fichier est chargé une seule fois, par public/index.php. Il est rangé en 5 parties :
+ * Ce fichier est chargé une seule fois, par public/index.php. Il est rangé en 6 parties :
  *   1. Affichage sécurisé        : e()
  *   2. Base de données           : db()
  *   3. Session et connexion      : demarrerSession(), connecter(), deconnecter(), utilisateurConnecte()
  *   4. Protection des formulaires : jetonCsrf(), champCsrf(), verifierCsrf()
- *   5. Messages et pages         : ajouterMessage(), lireMessages(), rendreVue(), afficherErreur()
+ *   5. Badge de contribution     : calculerBadge()
+ *   6. Messages et pages         : ajouterMessage(), lireMessages(), rendreVue(), afficherErreur()
  */
 
 
@@ -237,7 +238,32 @@ function routeExiste(string $route): bool
 
 
 // ===========================================================================
-//  5. MESSAGES ET PAGES
+//  5. BADGE DE CONTRIBUTION (PÉPITES VALIDÉES)
+// ===========================================================================
+
+/**
+ * Transforme un nombre de pépites validées en palier de badge (voir
+ * app/views/pages/cgu.php, rubrique "Proposer une pépite" : Bronze, Argent, Or,
+ * Diamant). Même 0 pépite validée reste au palier Bronze (plancher) : il n'y a
+ * jamais d'absence de badge pour un membre/commerçant.
+ *
+ * @return array{niveau: string, nb: int}
+ */
+function calculerBadge(int $nbPepitesValidees): array
+{
+    $niveau = match (true) {
+        $nbPepitesValidees >= 76 => 'diamant', // 76 et plus
+        $nbPepitesValidees >= 31 => 'or',      // 31 à 75
+        $nbPepitesValidees >= 11 => 'argent',  // 11 à 30
+        default                  => 'bronze',  // 10 et moins (plancher, y compris 0)
+    };
+
+    return ['niveau' => $niveau, 'nb' => $nbPepitesValidees];
+}
+
+
+// ===========================================================================
+//  6. MESSAGES ET PAGES
 // ===========================================================================
 
 /**
@@ -279,6 +305,14 @@ function rendreVue(string $vue, array $donnees = [], ?string $titre = null, ?str
     // Variables utilisées par le gabarit (header.php).
     $messages = lireMessages();
     $utilisateur = utilisateurConnecte();
+
+    // Badge affiché dans le menu déroulant de la nav, sur TOUTE page (voir
+    // header.php) : calculé ici, une seule fois par page, pour ne jamais refaire
+    // cette requête plusieurs fois au cours du même affichage. Ne modifie pas le
+    // tableau mis en cache par utilisateurConnecte() (copie locale).
+    if ($utilisateur !== null) {
+        $utilisateur['badge'] = calculerBadge((new LieuModel())->compterPepitesValidees((int) $utilisateur['id_utilisateur']));
+    }
 
     require __DIR__ . '/views/layout/header.php';
     require __DIR__ . '/views/' . $vue . '.php';

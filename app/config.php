@@ -21,7 +21,8 @@ const MODE_DEV = true;
 // ---------------------------------------------------------------------------
 // Ne jamais commit ce fichier avec un vrai mot de passe dedans.
 const BDD_HOTE         = 'localhost';
-const BDD_NOM          = 'discountry';
+$nomBase = getenv('DISCOUNTRY_BDD_NOM');
+define('BDD_NOM', $nomBase !== false && $nomBase !== '' ? $nomBase : 'discountry');
 const BDD_UTILISATEUR  = 'root';
 const BDD_MOT_DE_PASSE = '';
 
@@ -36,3 +37,13 @@ const SEUIL_ALERTE_POURCENTAGE_NEGATIF = 50;
 
 // Modération : au-delà de combien de signalements en 24h un lieu est-il mis en alerte ?
 const SEUIL_ALERTE_SIGNALEMENTS_24H = 5;
+
+// ---------------------------------------------------------------------------
+//  Envoi d'e-mails (mot de passe oublié)
+// ---------------------------------------------------------------------------
+const SMTP_HOTE = 'sandbox.smtp.mailtrap.io'; // à remplacer par un vrai SMTP avant la démo du 18/12
+const SMTP_PORT = 2525;
+const SMTP_UTILISATEUR = ''; // identifiants SMTP à renseigner
+const SMTP_MOT_DE_PASSE = '';
+const SMTP_EXPEDITEUR = 'no-reply@discountry.fr';
+const SMTP_EXPEDITEUR_NOM = 'Discountry';

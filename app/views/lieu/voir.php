@@ -14,6 +14,8 @@
  */
 ?>
 
+<div class="page-lieu">
+
 <a class="retour-lieux" href="?route=lieux">
     &larr; Retour aux lieux
 </a>
@@ -41,21 +43,41 @@
         <?php if (empty($photos)): ?>
             <p class="absence-donnee">Aucune photo disponible pour ce lieu.</p>
         <?php else: ?>
-            <?php foreach ($photos as $index => $photo): ?>
-                <figure class="photo-lieu">
+            <!-- Même diaporama que les pages Villes (vl-diaporama/vl-diapo/vl-fleche/vl-points,
+                 voir style.css section 14), animé ici par js/lieu.js (pas ville.js : il faut
+                 garder "Signaler cette photo" synchronisé avec la photo affichée, ce que le
+                 défilement automatique de ville.js ne permettrait pas de garantir). -->
+            <div class="vl-diaporama lieu-diaporama" data-diaporama>
+                <?php foreach ($photos as $index => $photo): ?>
                     <img
+                        class="vl-diapo<?= $index === 0 ? ' vl-diapo-active' : '' ?>"
                         src="<?= e($photo['chemin']) ?>"
                         alt="<?= e($lieu['nom']) ?> - photo <?= $index + 1 ?>"
-                        loading="<?= $index === 0 ? 'eager' : 'lazy' ?>"
+                        <?= $index === 0 ? '' : 'loading="lazy"' ?>
                     >
+                <?php endforeach; ?>
 
-                    <a
-                        href="?route=lieu/signaler&id=<?= (int) $lieu['id_lieu'] ?>&photo=<?= (int) $photo['id_photo'] ?>"
-                        class="signaler-photo"
-                    >
-                        Signaler cette photo
-                    </a>
-                </figure>
+                <?php if (count($photos) > 1): ?>
+                    <button type="button" class="vl-fleche vl-fleche-gauche" aria-label="Photo précédente">&#8249;</button>
+                    <button type="button" class="vl-fleche vl-fleche-droite" aria-label="Photo suivante">&#8250;</button>
+
+                    <div class="vl-points" aria-hidden="true">
+                        <?php foreach ($photos as $index => $photo): ?>
+                            <span class="vl-point<?= $index === 0 ? ' vl-point-actif' : '' ?>"></span>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <?php foreach ($photos as $index => $photo): ?>
+                <a
+                    href="?route=lieu/signaler&id=<?= (int) $lieu['id_lieu'] ?>&photo=<?= (int) $photo['id_photo'] ?>"
+                    class="signaler-photo"
+                    data-signaler-photo
+                    <?php if ($index !== 0): ?>hidden<?php endif; ?>
+                >
+                    Signaler cette photo
+                </a>
             <?php endforeach; ?>
         <?php endif; ?>
     </section>
@@ -191,11 +213,22 @@
     </section>
 
     <section class="actions-futures">
-        <h2>Actions sur ce lieu</h2>
+        <h2>Donner votre avis</h2>
         <p>
-            Les emplacements des fonctionnalités suivantes sont prévus :
-            notation et commentaire, ajout aux favoris, signalement et revendication.
+            Vous avez visité cet établissement ?
+            Partagez votre expérience en laissant une note et un commentaire.
         </p>
+
+        <a
+            class="bouton-avis"
+            href="?route=lieu/avis&id=<?= e($lieu['id_lieu']) ?>"
+        >
+            Donner mon avis
+        </a>
     </section>
 
 </section>
+
+</div>
+
+<script src="js/lieu.js" defer></script>

@@ -57,7 +57,7 @@ class CompteController extends Controller
             'request' => $request,
             'alerte' => $request->alerte(),
             'retour' => $retour,
-            'lienMotDePasseOublie' => false, // pas encore de page de réinitialisation
+            'lienMotDePasseOublie' => true,
         ], titre: 'Connexion', css: 'compte', theme: 'verre', polices: self::POLICES);
     }
 
@@ -125,6 +125,98 @@ class CompteController extends Controller
         $this->afficher('compte/inscription', [
             'request' => $request,
         ], titre: 'Créer un compte', css: 'compte', theme: 'verre', polices: self::POLICES);
+    }
+
+    /**
+     * GET  : affiche le formulaire (juste l'e-mail).
+     * POST : envoie le lien de réinitialisation si le compte existe et est actif.
+     */
+    public function motDePasseOublie(): void
+    {
+        if (utilisateurConnecte() !== null) {
+            $this->rediriger('accueil');
+        }
+
+        $request = new DemandeReinitialisationRequest();
+
+        if ($request->valide()) {
+            $email = $request->emailNormalise('email');
+            $modele = new UtilisateurModel();
+            $utilisateur = $modele->trouverParEmail($email);
+
+            if ($utilisateur !== null && $utilisateur['actif']) {
+                $jetonBrut = $modele->genererJetonReinitialisation((int) $utilisateur['id_utilisateur']);
+                $lien = $this->urlAbsolue('mot-de-passe-oublie/reinitialiser') . '&jeton=' . urlencode($jetonBrut);
+
+                Mailer::envoyerReinitialisation($email, $utilisateur['pseudo'], $lien);
+            }
+
+            // Le message est TOUJOURS le même, que le compte existe ou non, qu'il soit
+            // actif ou non, que l'envoi du mail ait réussi ou échoué : révéler une
+            // différence permettrait à n'importe qui de deviner quelles adresses sont
+            // inscrites sur le site (énumération de comptes), juste en regardant la
+            // réponse du formulaire.
+            $this->rediriger(
+                'connexion',
+                'Si un compte existe avec cette adresse, un lien de réinitialisation vient de vous être envoyé.'
+            );
+        }
+
+        $this->afficher('compte/mot_de_passe_oublie', [
+            'request' => $request,
+        ], titre: 'Mot de passe oublié', css: 'compte', theme: 'verre', polices: self::POLICES);
+    }
+
+    /**
+     * Page atteinte depuis le lien du mail (?route=mot-de-passe-oublie/reinitialiser&jeton=...).
+     * Le jeton est lu en GET (lien du mail) ou en POST (champ caché du formulaire, reporté
+     * d'un essai à l'autre) : même pattern que 'retour' sur connexion().
+     */
+    public function reinitialiserMotDePasse(): void
+    {
+        $jetonBrut = $_GET['jeton'] ?? $_POST['jeton'] ?? '';
+        $jetonBrut = is_string($jetonBrut) ? $jetonBrut : '';
+
+        $modele = new UtilisateurModel();
+        $utilisateur = $jetonBrut !== '' ? $modele->trouverParJetonValide($jetonBrut) : null;
+
+        if ($utilisateur === null) {
+            $this->afficher('compte/reinitialiser_mot_de_passe', [
+                'jetonValide' => false,
+                'jeton' => $jetonBrut,
+                'request' => null,
+            ], titre: 'Lien invalide', css: 'compte', theme: 'verre', polices: self::POLICES);
+
+            return;
+        }
+
+        $request = new ReinitialiserMotDePasseRequest();
+
+        if ($request->valide()) {
+            $hash = password_hash($request->get('nouveau_mot_de_passe'), PASSWORD_DEFAULT);
+            $modele->reinitialiserMotDePasse((int) $utilisateur['id_utilisateur'], $hash);
+
+            $this->rediriger('connexion', 'Mot de passe réinitialisé, vous pouvez vous connecter.');
+        }
+
+        $this->afficher('compte/reinitialiser_mot_de_passe', [
+            'jetonValide' => true,
+            'jeton' => $jetonBrut,
+            'request' => $request,
+        ], titre: 'Nouveau mot de passe', css: 'compte', theme: 'verre', polices: self::POLICES);
+    }
+
+    /**
+     * URL ABSOLUE (avec le schéma et le nom d'hôte) vers une route : nécessaire pour le
+     * lien envoyé par e-mail, lu en dehors du navigateur (contrairement à un lien
+     * "?route=..." classique, qui ne marche que parce qu'on est déjà sur le site).
+     */
+    private function urlAbsolue(string $route): string
+    {
+        $schema = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $dossier = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
+
+        return $schema . '://' . $_SERVER['HTTP_HOST'] . $dossier . '/?route=' . $route;
     }
 
     public function deconnexion(): void
