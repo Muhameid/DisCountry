@@ -135,16 +135,25 @@ class ModerationModel
                 return false;
             }
 
+            // id_utilisateur_cible : le proposeur de ce lieu (NULL pour un lieu ajouté
+            // par l'équipe sans proposeur), pour que le journal de modération puisse
+            // relier cette décision à la personne qu'elle concerne.
+            $idProposeur = $pdo->prepare('SELECT id_proposeur FROM lieu WHERE id_lieu = :id_lieu');
+            $idProposeur->execute(['id_lieu' => $idLieu]);
+            $idProposeur = $idProposeur->fetchColumn();
+            $idProposeur = $idProposeur !== null ? (int) $idProposeur : null;
+
             $journal = $pdo->prepare(
                 'INSERT INTO journal_moderation
-                    (action, id_moderateur, id_lieu)
+                    (action, id_moderateur, id_lieu, id_utilisateur_cible)
                  VALUES
-                    (\'valider_lieu\', :id_moderateur, :id_lieu)'
+                    (\'valider_lieu\', :id_moderateur, :id_lieu, :id_utilisateur_cible)'
             );
 
             $journal->execute([
                 'id_moderateur' => $idModerateur,
                 'id_lieu' => $idLieu,
+                'id_utilisateur_cible' => $idProposeur,
             ]);
 
             $pdo->commit();
@@ -200,17 +209,24 @@ class ModerationModel
                 return false;
             }
 
+            // Même raison que dans valider() : relier la décision à son proposeur.
+            $idProposeur = $pdo->prepare('SELECT id_proposeur FROM lieu WHERE id_lieu = :id_lieu');
+            $idProposeur->execute(['id_lieu' => $idLieu]);
+            $idProposeur = $idProposeur->fetchColumn();
+            $idProposeur = $idProposeur !== null ? (int) $idProposeur : null;
+
             $journal = $pdo->prepare(
                 'INSERT INTO journal_moderation
-                    (action, motif, id_moderateur, id_lieu)
+                    (action, motif, id_moderateur, id_lieu, id_utilisateur_cible)
                  VALUES
-                    (\'refuser_lieu\', :motif, :id_moderateur, :id_lieu)'
+                    (\'refuser_lieu\', :motif, :id_moderateur, :id_lieu, :id_utilisateur_cible)'
             );
 
             $journal->execute([
                 'motif' => $motif,
                 'id_moderateur' => $idModerateur,
                 'id_lieu' => $idLieu,
+                'id_utilisateur_cible' => $idProposeur,
             ]);
 
             $pdo->commit();

@@ -11,6 +11,7 @@
  */
 ?>
 
+<div class="page-admin">
 <h1>Journal de modération</h1>
 
 <p class="journal-introduction">
@@ -105,8 +106,8 @@ $libellesActions = [
                         </td>
 
                         <td>
-                            <?= $ligne['utilisateur_cible'] !== null
-                                ? e($ligne['utilisateur_cible'])
+                            <?= $ligne['id_utilisateur_cible'] !== null
+                                ? '#' . (int) $ligne['id_utilisateur_cible'] . ' ' . e($ligne['prenom_cible'] . ' ' . $ligne['nom_cible'])
                                 : '—' ?>
                         </td>
 
@@ -121,3 +122,4 @@ $libellesActions = [
         </table>
     </div>
 <?php endif; ?>
+</div>
