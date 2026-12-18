@@ -19,6 +19,14 @@ $sections = [
     ['titre' => 'Pépites',        'lieux' => $pepites,  'total' => $totaux['pepite']],
 ];
 
+// Classe CSS de chaque type de lieu, pour donner une couleur a son badge (ville.css).
+$classesTypes = [
+    'Restos et cafés'      => 'restos',
+    'Musées et monuments'  => 'musees',
+    'Balades et activités' => 'balades',
+    'Bars et soirées'      => 'bars',
+];
+
 // Quartiers : on en montre 10, les autres sont dans un bloc "+ N autres" a deplier.
 $quartiersVisibles = array_slice($quartiers, 0, 10);
 $quartiersCaches = array_slice($quartiers, 10);
@@ -157,10 +165,10 @@ $quartiersCaches = array_slice($quartiers, 10);
                                 <h3><?= e($lieu['nom']) ?></h3>
 
                                 <?php if (!empty($lieu['types'])): ?>
-                                    <!-- Un badge par type : Manger, Voir, Faire, Sortir -->
+                                    <!-- Un badge par type, avec une couleur par type (voir ville.css) -->
                                     <p class="vl-types">
                                         <?php foreach ($lieu['types'] as $type): ?>
-                                            <span class="vl-type vl-type-<?= e(strtolower($type)) ?>"><?= e($type) ?></span>
+                                            <span class="vl-type vl-type-<?= e($classesTypes[$type] ?? 'autre') ?>"><?= e($type) ?></span>
                                         <?php endforeach; ?>
                                     </p>
                                 <?php endif; ?>

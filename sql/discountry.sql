@@ -130,7 +130,7 @@ CREATE TABLE utilisateur (
 
 CREATE TABLE type_lieu (
   id_type  INT AUTO_INCREMENT PRIMARY KEY,
-  libelle  VARCHAR(30) NOT NULL UNIQUE       -- Manger, Voir, Faire, Sortir
+  libelle  VARCHAR(30) NOT NULL UNIQUE       -- Restos et cafés, Musées et monuments, Balades et activités, Bars et soirées
 ) ENGINE = InnoDB;
 
 CREATE TABLE etiquette (
@@ -375,7 +375,7 @@ INSERT INTO role (code, libelle) VALUES
   ('moderateur', 'Modérateur'),
   ('admin',      'Administrateur');
 
-INSERT INTO type_lieu (libelle) VALUES ('Manger'), ('Voir'), ('Faire'), ('Sortir');
+INSERT INTO type_lieu (libelle) VALUES ('Restos et cafés'), ('Musées et monuments'), ('Balades et activités'), ('Bars et soirées');
 
 INSERT INTO page (code, titre, contenu) VALUES
   ('cgu',              'Conditions générales d''utilisation', 'À rédiger.'),

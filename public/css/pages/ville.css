@@ -383,7 +383,7 @@
     font-size: 14px;
 }
 
-/* ---------- 8. Badges des types de lieux (Manger, Voir, Faire, Sortir) ---------- */
+/* ---------- 8. Badges des types de lieux (restos, musées, balades, bars) ---------- */
 
 .vl-types {
     display: flex;
@@ -404,10 +404,10 @@
     font-weight: 700;
 }
 
-.vl-type-manger { color: #B74A38; } /* terracotta */
-.vl-type-voir   { color: #1E3956; } /* marine */
-.vl-type-faire  { color: #2F7370; } /* teal */
-.vl-type-sortir { color: #8A4F9E; } /* prune */
+.vl-type-restos  { color: #B74A38; } /* terracotta */
+.vl-type-musees  { color: #1E3956; } /* marine */
+.vl-type-balades { color: #2F7370; } /* teal */
+.vl-type-bars    { color: #8A4F9E; } /* prune */
 
 /* ---------- 9. Titres de section, "Voir tout", quartiers a deplier ---------- */
 

@@ -2,7 +2,7 @@
 -- DONNÉES DE DÉMO : PARIS ET LYON (Cédric)
 -- =====================================================================
 -- À importer après sql/discountry.sql puis sql/demo/00_base.sql.
--- 8 lieux par ville : 2 par type (Manger, Voir, Faire, Sortir),
+-- 8 lieux par ville : 2 par type (restos, musées, balades, bars),
 -- 4 célèbres (ajoutés par l'équipe) et 4 pépites (proposées par un membre).
 -- Adresses, prix et horaires vérifiés sur les sites officiels ou les offices
 -- de tourisme en décembre 2026. Les horaires peuvent changer : quand les
@@ -18,10 +18,10 @@ SET @admin      = (SELECT id_utilisateur FROM utilisateur WHERE pseudo = 'admin_
 SET @moderateur = (SELECT id_utilisateur FROM utilisateur WHERE pseudo = 'moderateur_demo');
 SET @membre     = (SELECT id_utilisateur FROM utilisateur WHERE pseudo = 'membre_demo');
 
-SET @manger = (SELECT id_type FROM type_lieu WHERE libelle = 'Manger');
-SET @voir   = (SELECT id_type FROM type_lieu WHERE libelle = 'Voir');
-SET @faire  = (SELECT id_type FROM type_lieu WHERE libelle = 'Faire');
-SET @sortir = (SELECT id_type FROM type_lieu WHERE libelle = 'Sortir');
+SET @manger = (SELECT id_type FROM type_lieu WHERE libelle = 'Restos et cafés');
+SET @voir   = (SELECT id_type FROM type_lieu WHERE libelle = 'Musées et monuments');
+SET @faire  = (SELECT id_type FROM type_lieu WHERE libelle = 'Balades et activités');
+SET @sortir = (SELECT id_type FROM type_lieu WHERE libelle = 'Bars et soirées');
 
 
 -- =====================================================================
@@ -122,7 +122,7 @@ INSERT INTO lieu (nom, statut, adresse, description, conseil, prix, horaires, li
    'https://www.senat.fr/visite/jardin',
    'valide', NOW(), @paris, @q_quartier_latin, NULL, @admin);
 SET @lieu = LAST_INSERT_ID();
-INSERT INTO lieu_type (id_lieu, id_type) VALUES (@lieu, @faire), (@lieu, @voir);
+INSERT INTO lieu_type (id_lieu, id_type) VALUES (@lieu, @faire);
 INSERT INTO photo_lieu (chemin, id_lieu) VALUES ('img/demo/paris-jardin-luxembourg.png', @lieu);
 
 -- Faire (pépite) : Coulée verte René-Dumont
@@ -280,7 +280,7 @@ INSERT INTO lieu (nom, statut, adresse, description, conseil, prix, horaires, li
    NULL,
    'valide', NOW(), @lyon, @q_saint_just, @membre, @moderateur);
 SET @lieu = LAST_INSERT_ID();
-INSERT INTO lieu_type (id_lieu, id_type) VALUES (@lieu, @faire), (@lieu, @voir);
+INSERT INTO lieu_type (id_lieu, id_type) VALUES (@lieu, @faire);
 INSERT INTO photo_lieu (chemin, id_lieu, id_utilisateur) VALUES ('img/demo/lyon-jardin-curiosites.png', @lieu, @membre);
 
 -- Sortir (célèbre) : Le Sucre

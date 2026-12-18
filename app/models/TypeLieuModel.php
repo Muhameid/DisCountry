@@ -1,5 +1,5 @@
 <?php
-// Table type_lieu : Manger, Voir, Faire, Sortir
+// Table type_lieu : Restos et cafés, Musées et monuments, Balades et activités, Bars et soirées
 class TypeLieuModel
 {
     public function lister(): array

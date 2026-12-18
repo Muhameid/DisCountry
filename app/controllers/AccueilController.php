@@ -5,7 +5,7 @@ class AccueilController extends Controller
     public function index(): void
     {
         $modele = new LieuModel();
-        $types = ['Manger', 'Voir', 'Faire', 'Sortir'];
+        $types = ['Restos et cafés', 'Musées et monuments', 'Balades et activités', 'Bars et soirées'];
         $lieuxParType = [];
 
         foreach ($types as $type) {
