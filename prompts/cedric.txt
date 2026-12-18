@@ -4,3 +4,5 @@
 2026-12-11 : Demande a l'IA comment envoyer une photo avec le formulaire (verifier le type et la taille, ranger le fichier, l'enregistrer dans photo_lieu).
 2026-12-14 : Demande a l'IA de m'aider a faire l'espace moderateur : liste des pepites en attente, puis valider ou refuser avec un motif.
 2026-12-14 : Demande a l'IA de m'aider a faire les donnees de demo de Paris et Lyon (lieux verifies sur les sites officiels) et le fichier commun regions + comptes de demo. Les images sont des illustrations faites pour le projet.
+2026-12-14 : Demande a l'IA de m'aider a faire la page admin des etiquettes (liste, ajout, suppression) en copiant la FAQ admin.
+2026-12-15 : Demande a l'IA de m'aider a faire la page admin des lieux celebres (ajout, modification du statut, desactiver / reactiver) en reprenant la FAQ admin.

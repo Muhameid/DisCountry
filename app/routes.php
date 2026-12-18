@@ -16,11 +16,13 @@
 $routes = [
     // --- Pages publiques -----------------------------------------------------
     'accueil'           => ['AccueilController', 'index'],   // Maëlle
+    'recherche'         => ['RechercheController', 'index'],        // Maëlle    
     'villes'            => ['VilleController', 'index'],     // Timothy
     'ville'             => ['VilleController', 'voir'],      // Timothy - page d'une ville
     'lieux'             => ['LieuController', 'index'],      // Olivier
     'lieu'              => ['LieuController', 'voir'],       // Olivier - fiche individuelle
-    'lieu/signaler' => ['SignalementController', 'signaler'],
+    'lieu/avis'         => ['AvisController', 'ajouter'],    // Olivier - ajout d'un avis
+    'lieu/signaler'     => ['SignalementController', 'signaler'],
     'faq'               => ['FaqController', 'index'],
     'contact'           => ['ContactController', 'index'],   // Patricia
     'cgu'               => ['PageController', 'cgu'],        // Patricia
@@ -47,6 +49,16 @@ $routes = [
     'moderation/propositions'          => ['ModerationController', 'propositions'],
     'moderation/propositions/valider'  => ['ModerationController', 'valider'],  // formulaire POST
     'moderation/propositions/refuser'  => ['ModerationController', 'refuser'],  // formulaire POST
+
+    // --- Backoffice étiquettes (Cédric) ----------------------------------------
+    'admin/etiquettes'            => ['EtiquetteController', 'adminListe'],
+    'admin/etiquettes/supprimer'  => ['EtiquetteController', 'adminSupprimer'], // formulaire POST
+
+    // --- Backoffice lieux célèbres (Cédric) ------------------------------------
+    'admin/lieux'           => ['LieuAdminController', 'adminListe'],
+    'admin/lieux/ajouter'   => ['LieuAdminController', 'adminAjouter'],
+    'admin/lieux/modifier'  => ['LieuAdminController', 'adminModifier'],
+    'admin/lieux/activer'   => ['LieuAdminController', 'adminActiver'], // formulaire POST
 ];
 
 // --- Route de test, en local UNIQUEMENT ------------------------------------------
@@ -56,8 +68,8 @@ $routes = [
 $depuisCetOrdinateur = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
 
 if (MODE_DEV && $depuisCetOrdinateur) {
-    $routes['dev/connexion-admin'] = ['DevController', 'connexionAdmin'];
-    $routes['dev/deconnexion']     = ['DevController', 'deconnexion'];
+    $routes['dev/connexion-admin']  = ['DevController', 'connexionAdmin'];
+    $routes['dev/deconnexion']      = ['DevController', 'deconnexion'];
 }
 
 return $routes;
