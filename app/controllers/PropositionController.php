@@ -44,7 +44,7 @@ class PropositionController extends Controller
                 $modele->ajouterPhoto($idLieu, $dossier . '/' . $nomFichier, $idUtilisateur);
             }
 
-            $this->rediriger('proposer', 'Merci ! Votre pépite sera vérifiée par un modérateur.');
+            $this->rediriger('accueil', 'Merci ! Votre pépite sera vérifiée par un modérateur.');
         }
 
         // Le formulaire propose TOUTES les villes publiées (pas une page) :
@@ -56,6 +56,6 @@ class PropositionController extends Controller
             'request' => $request,
             'villes'  => $villeModele->listerPubliees($villeModele->compterPubliees(), 0),
             'types'   => (new TypeLieuModel())->lister(),
-        ], titre: 'Proposer une pépite', css: 'proposer');
+        ], titre: 'Proposer une pépite', css: 'proposer', theme: 'verre');
     }
 }

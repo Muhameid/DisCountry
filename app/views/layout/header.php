@@ -96,8 +96,8 @@ $avatarNav = static function (array $utilisateur): string {
             <a href="?route=accueil"<?php if ($routeActuelle === 'accueil'): ?> aria-current="page"<?php endif; ?>>Accueil</a>
             <a href="?route=villes"<?php if ($routeActuelle === 'villes'): ?> aria-current="page"<?php endif; ?>>Villes</a>
             <a href="?route=lieux"<?php if ($routeActuelle === 'lieux'): ?> aria-current="page"<?php endif; ?>>Lieux</a>
-            <?php if ($utilisateur !== null && in_array($utilisateur['code_role'], ['moderateur', 'admin'], true)): ?>
-                <a href="?route=moderation/propositions">Modération</a>
+            <?php if ($utilisateur !== null): ?>
+                <a href="?route=proposer"<?php if ($routeActuelle === 'proposer'): ?> aria-current="page"<?php endif; ?>>Proposer une pépite</a>
             <?php endif; ?>
 
             <?php if ($utilisateur !== null): ?>
@@ -136,6 +136,7 @@ $avatarNav = static function (array $utilisateur): string {
                               // sur les contrôleurs du backoffice eux-mêmes, pas ce if. ?>
                         <?php if ($estModerateurOuAdmin): ?>
                             <a href="?route=admin/faq" role="menuitem">Backoffice</a>
+                            <a href="?route=moderation/propositions" role="menuitem"<?php if ($routeActuelle === 'moderation/propositions'): ?> aria-current="page"<?php endif; ?>>Modération</a>
                         <?php endif; ?>
 
                         <div class="nav-sep"></div>

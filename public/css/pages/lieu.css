@@ -3,6 +3,16 @@
    FICHE INDIVIDUELLE D'UN LIEU
    ========================================================================= */
 
+/* theme: 'verre' (LieuController::voir) retire la largeur max de main.conteneur
+   en pariant que chaque page verre a son propre conteneur centré (voir
+   .page-accueil, .vl-contenu, .pr-conteneur...) : celui-ci fait pareil, sinon
+   la fiche s'étale sur tout l'écran au lieu de rester large comme les autres. */
+.page-lieu {
+    max-width: var(--largeur-max-page);
+    margin: 0 auto;
+    padding: 28px 16px 48px;
+}
+
 .retour-lieux {
     display: inline-block;
     margin-bottom: 1.5rem;
@@ -38,28 +48,16 @@
     font-size: 0.9rem;
 }
 
-/* Galerie de photos */
+/* Galerie de photos : même carrousel "diaporama" que les pages Villes
+   (.vl-diaporama/.vl-diapo/.vl-fleche/.vl-points : classes PARTAGÉES, voir
+   style.css section 8) — ici, juste sa taille propre à cette page. */
 
 .galerie-lieu {
-    display: flex;
-    gap: 1rem;
-    overflow-x: auto;
     margin-bottom: 2rem;
-    padding-bottom: 0.5rem;
 }
 
-.photo-lieu {
-    flex: 0 0 85%;
-    margin: 0;
-    border-radius: var(--rayon-coins);
-    background-color: var(--couleur-blanc);
-}
-
-.photo-lieu img {
-    display: block;
-    width: 100%;
-    height: 250px;
-    object-fit: cover;
+.lieu-diaporama {
+    height: 260px;
     border-radius: var(--rayon-coins);
 }
 
@@ -69,6 +67,13 @@
     font-size: 0.9rem;
     color: #c0392b;
     text-decoration: none;
+}
+
+/* Un "display" d'auteur gagne toujours face à [hidden] (même piège déjà
+   rencontré sur profil.css) : sans cette règle, les liens masqués par
+   lieu.js (toutes les photos sauf celle affichée) resteraient visibles. */
+.signaler-photo[hidden] {
+    display: none;
 }
 
 .signaler-photo:hover {
@@ -168,9 +173,8 @@
 /* Grands écrans */
 
 @media (min-width: 768px) {
-    .photo-lieu {
-        flex-basis: 45%;
-        height: 350px;
+    .lieu-diaporama {
+        height: 420px;
     }
 
     .fiche-lieu-contenu {
