@@ -474,44 +474,75 @@ input[type="submit"]:hover {
 }
 
 /* -------------------------------------------------------------------------
-   8. Messages flash (petit popup flottant, pas une bannière dans la page)
+   8. Messages flash (petite carte en bas à droite, loin du menu du haut)
    ------------------------------------------------------------------------- */
 .messages-flash {
     position: fixed;
-    top: 1rem;
-    left: 50%;
-    transform: translateX(-50%);
+    right: 1.5rem;
+    bottom: 1.5rem;
     z-index: 1000;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    width: min(90vw, 420px);
+    gap: 0.6rem;
+    width: min(90vw, 380px);
 }
 
 .message-flash {
-    padding: 0.75rem var(--espacement);
-    border-radius: var(--rayon-coins);
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
     margin: 0;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, .18);
+    padding: 0.9rem 1.1rem;
+    background-color: var(--couleur-blanc);
+    color: var(--couleur-marine);
+    font-weight: 500;
+    line-height: 1.4;
+    border-radius: 14px;
+    border: 1px solid rgba(30, 57, 86, .08);
+    box-shadow: 0 12px 30px rgba(30, 57, 86, .18);
+    /* Arrivée : la carte monte un peu en apparaissant. */
+    animation: flash-arrivee .35s ease;
     /* app.js ajoute "message-flash-disparait" avant de retirer l'élément : la
        transition doit donc porter sur l'état normal, pas sur la classe. */
     opacity: 1;
     transition: opacity .3s ease, transform .3s ease;
 }
 
-.message-flash-disparait {
-    opacity: 0;
-    transform: translateY(-8px);
-}
-
-.message-flash-succes {
+/* Rond avec un symbole devant le texte : ✓ pour un succès, ! pour une erreur. */
+.message-flash::before {
+    content: "✓";
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
     background-color: var(--couleur-teal);
     color: var(--couleur-blanc);
+    font-weight: 700;
 }
 
-.message-flash-erreur {
+.message-flash-erreur::before {
+    content: "!";
     background-color: var(--couleur-terracotta);
-    color: var(--couleur-blanc);
+}
+
+.message-flash-disparait {
+    opacity: 0;
+    transform: translateY(8px);
+}
+
+@keyframes flash-arrivee {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Sur téléphone : centrée en bas de l'écran. */
+@media (max-width: 600px) {
+    .messages-flash {
+        right: 5vw;
+        bottom: 1rem;
+    }
 }
 
 /* -------------------------------------------------------------------------
@@ -618,20 +649,6 @@ body.theme-verre main.conteneur {
     max-width: none;
     margin-top: calc(-1 * var(--hauteur-entete));
     padding: var(--hauteur-entete) 0 0;
-}
-
-/* Messages flash : les couleurs pleines (teal/terracotta) tranchent mal sur un fond
-   clair et beige, on reprend l'esprit des teintes translucides de la connexion. */
-body.theme-verre .message-flash-succes {
-    background-color: rgba(47, 115, 112, .10);
-    border: 1px solid rgba(47, 115, 112, .35);
-    color: var(--couleur-marine);
-}
-
-body.theme-verre .message-flash-erreur {
-    background-color: rgba(183, 74, 56, .10);
-    border: 1px solid rgba(183, 74, 56, .35);
-    color: var(--couleur-marine);
 }
 
 /* ==========================================================================
