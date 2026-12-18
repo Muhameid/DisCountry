@@ -1,4 +1,5 @@
 <?php /* Liste de la FAQ dans le backoffice. Reçoit : $questions (FaqController::adminListe). */ ?>
+<div class="page-admin">
 <h1>FAQ — Backoffice</h1>
 
 <p>
@@ -40,3 +41,4 @@
         </tbody>
     </table>
 <?php endif; ?>
+</div>

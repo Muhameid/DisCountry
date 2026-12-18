@@ -16,7 +16,7 @@ class ModerationController extends Controller
 
         $this->afficher('moderation/propositions', [
             'propositions' => $propositions,
-        ], titre: 'Modération des propositions', css: 'moderation');
+        ], titre: 'Modération des propositions', css: 'moderation', theme: 'verre');
     }
 
     /**

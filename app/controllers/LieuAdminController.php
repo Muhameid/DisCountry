@@ -6,7 +6,7 @@ class LieuAdminController extends Controller
     {
         $this->exigerRole('admin');
         $lieux = (new LieuModel())->listerPourAdmin();
-        $this->afficher('lieu_admin/liste', ['lieux' => $lieux], titre: 'Lieux - Backoffice');
+        $this->afficher('lieu_admin/liste', ['lieux' => $lieux], titre: 'Lieux - Backoffice', theme: 'verre');
     }
 
     public function adminAjouter(): void
@@ -30,9 +30,9 @@ class LieuAdminController extends Controller
             'request'         => $request,
             'lieu'            => null, // ajout : pas de valeurs de départ
             'typesEnBase'     => [],
-            'villes'          => (new VilleModel())->listerPubliees(),
+            'villes'          => (new VilleModel())->listerPubliees((new VilleModel())->compterPubliees(), 0),
             'types'           => (new TypeLieuModel())->lister(),
-        ], titre: 'Ajouter un lieu célèbre', css: 'proposer');
+        ], titre: 'Ajouter un lieu célèbre', css: 'proposer', theme: 'verre');
     }
 
     public function adminModifier(): void
@@ -66,9 +66,9 @@ class LieuAdminController extends Controller
             'request'         => $request,
             'lieu'            => $lieu, // valeurs de départ = celles en base
             'typesEnBase'     => $modele->listerIdTypes($id),
-            'villes'          => (new VilleModel())->listerPubliees(),
+            'villes'          => (new VilleModel())->listerPubliees((new VilleModel())->compterPubliees(), 0),
             'types'           => (new TypeLieuModel())->lister(),
-        ], titre: 'Modifier un lieu', css: 'proposer');
+        ], titre: 'Modifier un lieu', css: 'proposer', theme: 'verre');
     }
 
     // Désactiver un lieu actif, ou réactiver un lieu désactivé

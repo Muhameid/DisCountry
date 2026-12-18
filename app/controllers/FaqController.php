@@ -38,7 +38,7 @@ class FaqController extends Controller
 
         $questions = (new FaqModel())->lister();
 
-        $this->afficher('faq/admin_liste', ['questions' => $questions], titre: 'FAQ - Backoffice');
+        $this->afficher('faq/admin_liste', ['questions' => $questions], titre: 'FAQ - Backoffice', theme: 'verre');
     }
 
     public function adminAjouter(): void
@@ -58,7 +58,7 @@ class FaqController extends Controller
             'action'          => 'admin/faq/ajouter',
             'request'         => $request,
             'faq'             => ['question' => '', 'reponse' => '', 'ordre' => 0], // valeurs de départ
-        ], titre: 'Ajouter une question');
+        ], titre: 'Ajouter une question', theme: 'verre');
     }
 
     public function adminModifier(): void
@@ -85,7 +85,7 @@ class FaqController extends Controller
             'action'          => 'admin/faq/modifier&id=' . $id,
             'request'         => $request,
             'faq'             => $faq, // valeurs de départ = celles en base
-        ], titre: 'Modifier une question');
+        ], titre: 'Modifier une question', theme: 'verre');
     }
 
     public function adminSupprimer(): void

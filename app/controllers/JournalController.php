@@ -46,7 +46,8 @@ class JournalController extends Controller
                 'erreurDate' => $erreurDate,
             ],
             titre: 'Journal de modération',
-            css: 'journal'
+            css: 'journal',
+            theme: 'verre'
         );
     }
 }

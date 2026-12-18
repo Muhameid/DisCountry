@@ -7,6 +7,7 @@
  */
 ?>
 
+<div class="page-admin">
 <h1>Modération des propositions</h1>
 
 <p>
@@ -186,3 +187,4 @@
     <?php endforeach; ?>
 
 <?php endif; ?>
+</div>
