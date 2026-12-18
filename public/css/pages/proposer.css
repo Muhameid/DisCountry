@@ -6,6 +6,44 @@
    - sur petit écran, les deux colonnes s'empilent.
    ========================================================================== */
 
+/* ---------- 0. Styles communs ----------
+   Ce fichier sert aussi au formulaire admin des lieux célèbres (css: 'proposer'
+   dans LieuAdminController). Ces règles gardent ce formulaire comme avant ;
+   la page Proposer les remplace plus bas avec .page-proposer. */
+
+.champ select {
+    font-family: var(--police-texte);
+    font-size: 1rem;
+    padding: 0.5rem;
+    border: 1px solid var(--couleur-marine);
+    border-radius: var(--rayon-coins);
+    background-color: var(--couleur-blanc);
+}
+
+.champ-types {
+    border: none;
+    padding: 0;
+    margin-left: 0;
+}
+
+.champ-types legend {
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+}
+
+.champ-types .case {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 400;
+}
+
+.champ-types .case input {
+    width: auto;
+    padding: 0;
+    border: none;
+}
+
 /* ---------- 1. La page : polices et deux taches de couleur floues ---------- */
 
 .page-proposer {
@@ -150,6 +188,10 @@
 
 .facultatif {
     font-weight: 400;
+    font-size: 0.9rem;
+}
+
+.page-proposer .facultatif {
     font-size: 0.85rem;
     color: #5B6B80;
 }
@@ -177,7 +219,7 @@
 
 /* ---------- 5. Les types de lieu : des pastilles à cliquer ---------- */
 
-.champ-types {
+.page-proposer .champ-types {
     margin: 0 0 0.9rem;
     padding: 0;
     border: 0;
