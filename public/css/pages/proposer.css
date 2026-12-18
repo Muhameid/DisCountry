@@ -1,17 +1,112 @@
 /* Page Proposer une pépite */
 
-.intro-proposition {
-    max-width: 600px;
+/* theme: 'verre' (PropositionController::ajouter) retire la largeur max de
+   main.conteneur en pariant que chaque page verre a son propre conteneur
+   centré (voir .page-accueil, .vl-contenu, .page-lieu...) : celui-ci fait
+   pareil, sinon le formulaire s'étale sur tout l'écran.
+   Même largeur que .cx-verre (connexion/inscription, compte.css) : 980px —
+   pas d'image ici, donc toute cette largeur revient au formulaire. */
+.page-proposer {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 40px 16px 56px;
 }
 
-/* Liste des villes, même style que les autres champs */
-.champ select {
+/* La carte "verre" : même recette que .pr-verre (profil) / .vl-verre (villes) /
+   .cx-verre (connexion), pas une nouvelle inventée. */
+.prop-verre {
+    border-radius: 20px;
+    background: linear-gradient(145deg, rgba(244, 230, 216, .50), rgba(234, 219, 203, .26));
+    border: 1px solid rgba(255, 255, 255, .6);
+    -webkit-backdrop-filter: blur(30px) saturate(1.6);
+    backdrop-filter: blur(30px) saturate(1.6);
+    box-shadow: 0 30px 70px -35px rgba(30, 57, 86, .4), inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -1px 0 rgba(180, 150, 120, .18);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+    .prop-verre {
+        background-color: #F1E4D7;
+    }
+}
+
+.prop-panneau {
+    padding: 40px 48px;
+}
+
+.intro-proposition {
+    max-width: 640px;
+    margin-bottom: 1.5rem;
+}
+
+/* .formulaire (style.css) le plafonne à 600px partout ailleurs : ici il doit
+   prendre toute la largeur de la carte pour que les paires de champs tiennent. */
+.page-proposer .formulaire {
+    max-width: none;
+}
+
+/* Champs : même habillage que les pages de compte (.page-compte input dans
+   compte.css) — label discret, champ clair et translucide, pas de bordure
+   marine épaisse. Les classes (.champ, .champ-types...) ne changent pas,
+   seul leur style ici change. */
+.page-proposer .champ label {
+    font-weight: 500;
+    font-size: 13px;
+    color: rgba(30, 57, 86, .78);
+}
+
+.page-proposer .champ input,
+.page-proposer .champ select,
+.page-proposer .champ textarea {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
     font-family: var(--police-texte);
-    font-size: 1rem;
-    padding: 0.5rem;
-    border: 1px solid var(--couleur-marine);
+    font-size: 14px;
+    color: var(--couleur-marine);
+    background: rgba(255, 250, 245, .55);
+    border: 1px solid rgba(30, 57, 86, .16);
     border-radius: var(--rayon-coins);
-    background-color: var(--couleur-blanc);
+    outline: none;
+    transition: border-color .2s, background .2s, box-shadow .2s;
+}
+
+.page-proposer .champ input::placeholder {
+    color: rgba(30, 57, 86, .40);
+}
+
+.page-proposer .champ input:focus,
+.page-proposer .champ select:focus,
+.page-proposer .champ textarea:focus {
+    border-color: var(--couleur-teal);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(47, 115, 112, .14);
+}
+
+.page-proposer .champ textarea {
+    height: auto;
+    min-height: 110px;
+    padding: 10px 14px;
+    resize: vertical;
+}
+
+.page-proposer .champ input[type="file"] {
+    height: auto;
+    padding: 9px 14px;
+}
+
+/* Moitié-moitié à partir de 760px : à gauche Nom → Description, à droite le
+   reste (Conseil, Prix, Horaires, Photo). Le bouton, lui, reste seul, pleine
+   largeur, sous les deux colonnes. */
+.formulaire-colonnes {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0 2.5rem;
+}
+
+@media (min-width: 760px) {
+    .formulaire-colonnes {
+        grid-template-columns: 1fr 1fr;
+    }
 }
 
 /* Cases des types */
@@ -22,8 +117,9 @@
 }
 
 .champ-types legend {
-    font-weight: 700;
-    margin-bottom: 0.3rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--couleur-marine);
 }
 
 .champ-types .case {
@@ -35,11 +131,99 @@
 
 .champ-types .case input {
     width: auto;
+    height: auto;
     padding: 0;
     border: none;
+    background: none;
+}
+
+/* Déclencheur "Choisissez 1 ou plusieurs types" : même habillage que les
+   autres champs (input/select), avec un chevron. Le panneau de cases à
+   cocher s'ouvre juste en dessous (proposer.js gère le clic). */
+.types-menu {
+    position: relative;
+}
+
+.types-declencheur {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    font-family: var(--police-texte);
+    font-size: 14px;
+    color: var(--couleur-marine);
+    background: rgba(255, 250, 245, .55);
+    border: 1px solid rgba(30, 57, 86, .16);
+    border-radius: var(--rayon-coins);
+    cursor: pointer;
+    text-align: left;
+}
+
+.types-declencheur:focus-visible {
+    border-color: var(--couleur-teal);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(47, 115, 112, .14);
+}
+
+.types-chevron {
+    flex-shrink: 0;
+    margin-left: 10px;
+    font-size: 11px;
+    opacity: .6;
+}
+
+.types-panneau {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid rgba(30, 57, 86, .16);
+    border-radius: var(--rayon-coins);
+    box-shadow: 0 16px 30px -18px rgba(30, 57, 86, .35);
+}
+
+/* Un "display" d'auteur (ci-dessus, flex) gagne toujours face à [hidden] —
+   même piège déjà rencontré sur profil.css/lieu.css. */
+.types-panneau[hidden] {
+    display: none;
 }
 
 .facultatif {
     font-weight: 400;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    color: rgba(30, 57, 86, .6);
+}
+
+/* Bouton : même recette que .cx-bouton (connexion/inscription), terracotta plein. */
+.page-proposer .bouton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 48px;
+    margin-top: 8px;
+    border: 0;
+    border-radius: var(--rayon-coins);
+    font-family: var(--police-texte);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    color: var(--couleur-blanc);
+    background: var(--couleur-terracotta);
+    box-shadow: 0 12px 26px -14px rgba(183, 74, 56, .9);
+    cursor: pointer;
+    transition: background .2s, opacity .2s;
+}
+
+.page-proposer .bouton:hover {
+    background: #9C3D2D;
+    opacity: 1;
 }

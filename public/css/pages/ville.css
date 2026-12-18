@@ -118,30 +118,10 @@
     color: rgba(30, 57, 86, .72);
 }
 
-/* ---------- 4. Diaporama (anime par js/ville.js) ---------- */
-
-/* Le cadre : les photos sont empilees dedans, au meme endroit */
-.vl-diaporama {
-    position: relative;
-    overflow: hidden;
-    background-color: var(--couleur-marine); /* visible le temps que la photo charge */
-}
-
-/* Toutes les photos sont invisibles (opacity 0)... */
-.vl-diapo {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0;
-    transition: opacity .8s ease; /* fondu entre deux photos */
-}
-
-/* ...sauf celle qui a la classe "vl-diapo-active" */
-.vl-diapo-active {
-    opacity: 1;
-}
+/* ---------- 4. Diaporama (anime par js/ville.js) ----------
+   Le coeur du diaporama (.vl-diaporama/.vl-diapo/.vl-fleche/.vl-points) est
+   PARTAGÉ avec la fiche d'un lieu (voir style.css, section 8) : déplacé là-bas
+   pour ne pas le dupliquer. Ici, juste ce qui reste propre aux pages Villes. */
 
 /* Degrade sombre en bas de la photo : le texte blanc reste lisible */
 .vl-hero-voile {
@@ -152,77 +132,6 @@
         rgba(20, 38, 58, .45) 65%,
         rgba(20, 38, 58, .85) 100%);
     pointer-events: none;
-}
-
-/* Fleches rondes en verre, de chaque cote */
-.vl-fleche {
-    position: absolute;
-    top: 50%;
-    z-index: 3;
-    width: 44px;
-    height: 44px;
-    margin-top: -22px;
-    padding: 0 0 4px;
-    border: 1px solid rgba(255, 255, 255, .55);
-    border-radius: 50%;
-    background: rgba(255, 255, 255, .25);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    color: #FFFFFF;
-    font-size: 30px;
-    line-height: 1;
-    cursor: pointer;
-    opacity: 0;               /* cachees : elles apparaissent au survol */
-    transition: opacity .25s, background .25s, transform .25s;
-}
-
-.vl-fleche:hover {
-    background: rgba(255, 255, 255, .45);
-    transform: scale(1.08);
-}
-
-.vl-fleche:focus-visible {
-    opacity: 1;
-    outline: 2px solid #FFFFFF;
-    outline-offset: 2px;
-}
-
-.vl-fleche-gauche { left: 14px; }
-.vl-fleche-droite { right: 14px; }
-
-.vl-diaporama:hover .vl-fleche {
-    opacity: 1;
-}
-
-/* Ecran tactile (pas de souris, donc pas de survol) : fleches toujours visibles */
-@media (hover: none) {
-    .vl-fleche {
-        opacity: 1;
-    }
-}
-
-/* Petits points en bas du grand panneau : un par photo */
-.vl-points {
-    position: absolute;
-    right: 24px;
-    bottom: 24px;
-    z-index: 3;
-    display: flex;
-    gap: 7px;
-}
-
-.vl-point {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, .45);
-    transition: background .3s, width .3s;
-}
-
-.vl-point-actif {
-    width: 22px;            /* le point actif s'allonge en petite pilule */
-    border-radius: 4px;
-    background: #FFFFFF;
 }
 
 /* Petite etiquette "3 photos" sur les cartes qui en ont plusieurs */

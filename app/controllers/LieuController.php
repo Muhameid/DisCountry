@@ -47,6 +47,9 @@ class LieuController extends Controller
             ? $lieu['lien_officiel']
             : null;
 
+        // theme: 'verre' pour le même pied de page clair que les autres pages
+        // (Accueil, Villes, Contact...) : sans lui, footer.php retombe sur le
+        // pied de page marine plein par défaut.
         $this->afficher('lieu/voir', [
             'lieu' => $lieu,
             'types' => $types,
@@ -54,6 +57,6 @@ class LieuController extends Controller
             'avis' => $avis,
             'statistiques' => $statistiques,
             'lienOfficiel' => $lienOfficiel,
-        ], titre: $lieu['nom'], css: 'lieu');
+        ], titre: $lieu['nom'], css: 'lieu', theme: 'verre');
     }
 }
